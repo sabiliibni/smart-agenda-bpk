@@ -1,0 +1,2611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Agenda — Staf Ahli BPK RI</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    #root { height: 100%; }
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React + ReactDOM via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for JSX transpilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useRef, useEffect } = React;
+
+
+/* ── Google Font ── */
+const FontLink = () => {
+  useEffect(() => {
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
+    document.head.appendChild(l);
+  }, []);
+  return null;
+};
+
+/* ── Constants ── */
+const LOGO_BPK = "data:image/jpeg;base64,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";
+const BIDANG = {
+  "kpu": { label: "Keu. Pemerintah Pusat", short: "KPP", color: "#1d4ed8", bg: "#dbeafe", light: "#eff6ff" },
+  "kpd": { label: "Keu. Pemerintah Daerah", short: "KPD", color: "#059669", bg: "#d1fae5", light: "#ecfdf5" },
+  "kn":  { label: "Kekayaan Negara/Daerah yang Dipisahkan", short: "KNDD", color: "#7c3aed", bg: "#ede9fe", light: "#f5f3ff" },
+  "lh":  { label: "Lingkungan Hidup & Pembangunan Berkelanjutan", short: "LHPB", color: "#0891b2", bg: "#cffafe", light: "#ecfeff" },
+  "mr":  { label: "Manajemen Risiko",         short: "MR",  color: "#d97706", bg: "#fde68a", light: "#fffbeb" },
+};
+
+const KATEGORI = ["Rapat Internal", "FGD", "Workshop", "Konsultasi", "Kunjungan Lapangan", "Rapat Virtual", "Seminar", "Lainnya"];
+
+/* ── RBAC · Login — role & kode rahasia ── */
+// "admin" = akses semua bidang | bidang lain = hanya bidangnya sendiri
+const KODE_RAHASIA = {
+  "admin": "BPK-ADMIN-2026",   // Kasubbag / Admin — akses semua
+  "kpu":   "BPK-KPP-2026",
+  "kpd":   "BPK-KPD-2026",
+  "kn":    "BPK-KN-2026",
+  "lh":    "BPK-LH-2026",
+  "mr":    "BPK-MR-2026",
+};
+
+// role: "admin" bisa akses semua; selainnya hanya bidangnya sendiri
+const isAdmin = (role) => role === "admin";
+
+const BIDANG_FULL = {
+  "admin": "Kasubbag Set. Staf Ahli (Akses Semua Bidang)",
+  "kpu":   "Keuangan Pemerintah Pusat",
+  "kpd":   "Keuangan Pemerintah Daerah",
+  "kn":    "Kekayaan Negara/Daerah yang Dipisahkan",
+  "lh":    "Lingkungan Hidup & Pembangunan Berkelanjutan",
+  "mr":    "Manajemen Risiko",
+};
+
+function LoginScreen({ onLogin }) {
+  const [bidang,   setBidang]   = useState("");
+  const [kode,     setKode]     = useState("");
+  const [showKode, setShowKode] = useState(false);
+  const [error,    setError]    = useState("");
+  const [shaking,  setShaking]  = useState(false);
+
+  const handleLogin = () => {
+    if (!bidang) { setError("Pilih bidang terlebih dahulu."); return; }
+    if (!kode.trim()) { setError("Masukkan kode rahasia."); return; }
+    if (kode.trim() === KODE_RAHASIA[bidang]) {
+      setError("");
+      onLogin(bidang);
+    } else {
+      setError("Kode rahasia salah. Silakan coba lagi.");
+      setShaking(true);
+      setTimeout(() => setShaking(false), 500);
+      setKode("");
+    }
+  };
+
+  const b = bidang ? BIDANG[bidang] : null;
+
+  return (
+    <>
+      <style>{`
+        @keyframes shake {
+          0%,100%{transform:translateX(0)}
+          20%{transform:translateX(-8px)}
+          40%{transform:translateX(8px)}
+          60%{transform:translateX(-6px)}
+          80%{transform:translateX(6px)}
+        }
+        @keyframes fadeUp {
+          from{opacity:0;transform:translateY(24px)}
+          to{opacity:1;transform:translateY(0)}
+        }
+        @keyframes pulse-ring {
+          0%{box-shadow:0 0 0 0 rgba(245,158,11,0.4)}
+          70%{box-shadow:0 0 0 12px rgba(245,158,11,0)}
+          100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}
+        }
+      `}</style>
+      <div style={{
+        minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center",
+        background:"linear-gradient(135deg, #0f2044 0%, #1e3a6e 50%, #0f2044 100%)",
+        fontFamily:"'Plus Jakarta Sans', sans-serif", padding:20, position:"relative", overflow:"hidden",
+      }}>
+        {/* Background decoration */}
+        <div style={{ position:"absolute", inset:0, overflow:"hidden", pointerEvents:"none" }}>
+          {[...Array(6)].map((_,i) => (
+            <div key={i} style={{
+              position:"absolute",
+              width: [300,200,400,150,250,350][i],
+              height:[300,200,400,150,250,350][i],
+              borderRadius:"50%",
+              background:"rgba(255,255,255,0.02)",
+              top:  ["10%","60%","30%","80%","5%","50%"][i],
+              left: ["70%","10%","85%","40%","20%","55%"][i],
+              border:"1px solid rgba(255,255,255,0.04)",
+            }} />
+          ))}
+        </div>
+
+        {/* Card */}
+        <div style={{
+          background:"white", borderRadius:20, width:"100%", maxWidth:420,
+          boxShadow:"0 32px 80px rgba(0,0,0,0.45)",
+          animation:"fadeUp 0.4s ease",
+          position:"relative",
+        }}>
+          {/* Top accent */}
+          <div style={{
+            height:6, borderRadius:"20px 20px 0 0",
+            background: b ? `linear-gradient(90deg, ${b.color}, ${b.color}88)` : "linear-gradient(90deg, #f59e0b, #d97706)",
+            transition:"background 0.4s",
+          }} />
+
+          <div style={{ padding:"32px 36px 36px" }}>
+            {/* Logo */}
+            <div style={{ textAlign:"center", marginBottom:28 }}>
+              <div style={{
+                width:64, height:64, background:"#0f2044", borderRadius:16,
+                display:"inline-flex", alignItems:"center", justifyContent:"center",
+                fontSize:32, marginBottom:14,
+                animation:"pulse-ring 2.5s ease-in-out infinite",
+              }}>⚖️</div>
+              <div style={{ fontSize:20, fontWeight:800, color:"#0f172a" }}>Smart Agenda</div>
+              <div style={{ fontSize:13, color:"#94a3b8", marginTop:4 }}>Staf Ahli BPK RI · Sistem Manajemen Agenda</div>
+            </div>
+
+            {/* Divider */}
+            <div style={{ height:1, background:"#f1f5f9", marginBottom:24 }} />
+
+            {/* Bidang dropdown */}
+            <div style={{ marginBottom:16 }}>
+              <label style={{ fontSize:12, fontWeight:700, color:"#374151", display:"block", marginBottom:6, letterSpacing:"0.04em" }}>
+                BIDANG STAF AHLI
+              </label>
+              <div style={{ position:"relative" }}>
+                <select
+                  value={bidang}
+                  onChange={e => { setBidang(e.target.value); setError(""); setKode(""); }}
+                  style={{
+                    width:"100%", padding:"11px 14px", border:`2px solid ${b ? b.color : "#e5e7eb"}`,
+                    borderRadius:10, fontSize:13, fontFamily:"inherit", outline:"none",
+                    color: bidang ? "#0f172a" : "#94a3b8",
+                    background:"white", cursor:"pointer", appearance:"none",
+                    transition:"border-color 0.2s", boxSizing:"border-box",
+                  }}>
+                  <option value="" disabled>-- Pilih peran / bidang Anda --</option>
+                  <option value="admin">⚙️ Kasubbag Set. Staf Ahli</option>
+                  <optgroup label="─── Staf Ahli Bidang ───">
+                    {Object.entries(BIDANG_FULL).filter(([k]) => k !== "admin").map(([k, label]) => (
+                      <option key={k} value={k}>{label}</option>
+                    ))}
+                  </optgroup>
+                </select>
+                <span style={{ position:"absolute", right:14, top:"50%", transform:"translateY(-50%)", pointerEvents:"none", color:"#94a3b8" }}>▾</span>
+              </div>
+            </div>
+
+            {/* Bidang badge (muncul setelah pilih) */}
+            {bidang && (
+              <div style={{
+                display:"flex", alignItems:"center", gap:8, padding:"8px 12px",
+                background: bidang==="admin" ? "#f0fdf4" : (b?.light || "#f8fafc"),
+                border:`1px solid ${bidang==="admin" ? "#bbf7d0" : (b?.bg || "#e5e7eb")}`,
+                borderRadius:8, marginBottom:16, animation:"fadeUp 0.2s ease",
+              }}>
+                <span style={{ fontSize:16 }}>{bidang === "admin" ? "⚙️" : "🏷️"}</span>
+                {bidang === "admin"
+                  ? <span style={{ fontSize:12, fontWeight:700, color:"#15803d", flex:1 }}>Kasubbag Set. Staf Ahli — Akses penuh ke semua bidang</span>
+                  : <>
+                      <span style={{ fontSize:12, fontWeight:700, color:b?.color }}>{b?.short}</span>
+                      <span style={{ fontSize:12, color:b?.color, opacity:0.8 }}>·</span>
+                      <span style={{ fontSize:12, color:b?.color, flex:1 }}>{BIDANG_FULL[bidang]}</span>
+                    </>
+                }
+              </div>
+            )}
+
+            {/* Kode rahasia input */}
+            <div style={{ marginBottom: error ? 10 : 20 }}>
+              <label style={{ fontSize:12, fontWeight:700, color:"#374151", display:"block", marginBottom:6, letterSpacing:"0.04em" }}>
+                KODE RAHASIA
+              </label>
+              <div style={{
+                display:"flex", alignItems:"center",
+                border:`2px solid ${error ? "#ef4444" : b ? b.color : "#e5e7eb"}`,
+                borderRadius:10, overflow:"hidden", transition:"border-color 0.2s",
+                animation: shaking ? "shake 0.4s ease" : "none",
+              }}>
+                <input
+                  type={showKode ? "text" : "password"}
+                  placeholder="Masukkan kode rahasia bidang..."
+                  value={kode}
+                  onChange={e => { setKode(e.target.value); setError(""); }}
+                  onKeyDown={e => e.key === "Enter" && handleLogin()}
+                  style={{
+                    flex:1, padding:"11px 14px", border:"none", outline:"none",
+                    fontSize:13, fontFamily:"inherit", color:"#0f172a", background:"white",
+                    letterSpacing: !showKode && kode ? "0.15em" : "normal",
+                  }}
+                />
+                <button
+                  onClick={() => setShowKode(v => !v)}
+                  style={{ padding:"0 14px", background:"#f8fafc", border:"none", cursor:"pointer", fontSize:15, height:"100%", color:"#94a3b8", borderLeft:"1px solid #f1f5f9" }}>
+                  {showKode ? "🙈" : "👁️"}
+                </button>
+              </div>
+            </div>
+
+            {/* Error message */}
+            {error && (
+              <div style={{ display:"flex", alignItems:"center", gap:6, padding:"8px 12px", background:"#fee2e2", border:"1px solid #fecaca", borderRadius:8, marginBottom:16, fontSize:12, color:"#991b1b", fontWeight:600 }}>
+                ⚠️ {error}
+              </div>
+            )}
+
+            {/* Login button */}
+            <button
+              onClick={handleLogin}
+              style={{
+                width:"100%", padding:"13px",
+                background: bidang && kode ? (b?.color || "#0f2044") : "#e5e7eb",
+                color:      bidang && kode ? "white" : "#94a3b8",
+                border:"none", borderRadius:10, fontSize:14, fontWeight:800,
+                cursor: bidang && kode ? "pointer" : "not-allowed",
+                fontFamily:"inherit", transition:"all 0.2s",
+                letterSpacing:"0.02em",
+              }}>
+              Masuk ke Sistem →
+            </button>
+
+            {/* Hint */}
+            <div style={{ textAlign:"center", marginTop:16, fontSize:11, color:"#cbd5e1" }}>
+              Kode rahasia diberikan oleh koordinator masing-masing bidang
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ── OneDrive demo files ── */
+const ONEDRIVE_DEMO = [
+  { id:"od1", name:"Program_Kerja_Staf_Ahli_2026.docx",   type:"docx", size:"124 KB",  modified:"3 hari lalu" },
+  { id:"od2", name:"Data_APBN_Triwulan_I_2026.xlsx",       type:"xlsx", size:"2.4 MB",  modified:"1 minggu lalu" },
+  { id:"od3", name:"Laporan_Evaluasi_Q1_2026.pdf",         type:"pdf",  size:"856 KB",  modified:"2 minggu lalu" },
+  { id:"od4", name:"Draft_Rekomendasi_Fiskal_2026.docx",   type:"docx", size:"87 KB",   modified:"3 minggu lalu" },
+  { id:"od5", name:"Presentasi_Workshop_GreenAudit.pptx",  type:"pptx", size:"5.1 MB",  modified:"1 bulan lalu" },
+  { id:"od6", name:"Template_Notulen_BPK_Resmi.docx",      type:"docx", size:"45 KB",   modified:"1 bulan lalu" },
+  { id:"od7", name:"Risk_Register_APBN_2025.xlsx",         type:"xlsx", size:"1.8 MB",  modified:"2 bulan lalu" },
+  { id:"od8", name:"Foto_Dokumentasi_Kunjungan.zip",       type:"zip",  size:"34 MB",   modified:"2 bulan lalu" },
+];
+const FILE_ICONS = { docx:"📝", xlsx:"📊", pdf:"📄", pptx:"📊", zip:"🗜️" };
+
+const SAMPLE = [
+  { id:1, judul:"Rapat Koordinasi Pemeriksaan APBN 2025", bidang:"kpu", tanggal:"2026-05-07", waktu:"09:00", durasi:120, lokasi:"Ruang Rapat Lt. 5, Gedung BPK", peserta:["Kepala Staf Ahli","Tim Audit KPP","Direktorat EPP"], kategori:"Rapat Internal", status:"upcoming", resume:"Koordinasi persiapan pemeriksaan keuangan APBN TA 2025 mencakup pembahasan metodologi sampling dan pembagian entitas pemeriksaan. Tim mereview baseline hasil pemeriksaan tahun lalu untuk menyusun program kerja yang lebih terarah. Output utama adalah finalisasi timeline dan distribusi penugasan anggota tim.", dokumen:["Program_Pemeriksaan_APBN2025.pdf"] },
+  { id:2, judul:"FGD Evaluasi Keuangan Daerah Semester I", bidang:"kpd", tanggal:"2026-05-08", waktu:"13:00", durasi:180, lokasi:"Ruang Seminar BPK", peserta:["Staf Ahli Keu. Daerah","Perwakilan BPK Jawa","Kemendagri"], kategori:"FGD", status:"upcoming", resume:"FGD evaluasi realisasi APBD Semester I 2025 di 34 provinsi dengan fokus analisis deviasi realisasi belanja modal dan PAD. Hasil diskusi akan menjadi bahan rekomendasi kebijakan fiskal daerah. Kemendagri diharapkan hadir sebagai pemangku kebijakan utama.", dokumen:["Data_APBD_Sem1_2025.xlsx"] },
+  { id:3, judul:"Telaah Laporan Aset BUMN Triwulan I", bidang:"kn", tanggal:"2026-05-12", waktu:"10:00", durasi:90, lokasi:"Zoom Meeting", peserta:["Tim KNDD","Kementerian BUMN","Auditor Eksternal"], kategori:"Rapat Virtual", status:"upcoming", resume:"Penelaahan laporan posisi keuangan dan aset BUMN strategis Triwulan I 2026 dengan fokus verifikasi valuasi aset tetap dan analisis kewajaran nilai investasi jangka panjang. Tim akan mengidentifikasi potensi selisih yang memerlukan klarifikasi lebih lanjut.", dokumen:[] },
+  { id:4, judul:"Workshop Green Audit Framework 2026", bidang:"lh", tanggal:"2026-05-14", waktu:"08:00", durasi:480, lokasi:"Hotel Borobudur Jakarta", peserta:["Staf Ahli LHPB","KLHK","BRIN","UN Environment"], kategori:"Workshop", status:"upcoming", resume:"Workshop sehari penuh pengembangan framework audit lingkungan hidup berbasis SDGs bersama UN Environment Program. Narasumber internasional memaparkan best practices green audit di kawasan ASEAN. Output yang diharapkan adalah draf pedoman audit lingkungan BPK 2026.", dokumen:["TOR_Workshop_GreenAudit.pdf","Draft_Framework_v3.docx"] },
+  { id:5, judul:"Konsultasi Kerangka Manajemen Risiko Fiskal", bidang:"mr", tanggal:"2026-05-15", waktu:"14:00", durasi:120, lokasi:"Ruang Rapat Lt. 3", peserta:["Staf Ahli MR","Kemenkeu","OJK"], kategori:"Konsultasi", status:"upcoming", resume:"Konsultasi pengembangan kerangka manajemen risiko fiskal nasional mencakup integrasi risk register APBN dan mekanisme early warning system. Benchmarking dengan standar OECD akan menjadi referensi utama dalam penyusunan pedoman. Output berupa naskah kebijakan untuk pertimbangan pimpinan.", dokumen:["Risk_Framework_Draft.pdf"] },
+  { id:6, judul:"Rapat Finalisasi LHP APBN TA 2024", bidang:"kpu", tanggal:"2026-04-28", waktu:"09:00", durasi:240, lokasi:"Ruang Rapat Besar BPK", peserta:["Ketua BPK","Staf Ahli","Tim LHP"], kategori:"Rapat Internal", status:"done", resume:"Finalisasi dan penandatanganan LHP APBN TA 2024 yang mencatat 47 temuan signifikan dengan total nilai ketidaksesuaian Rp 2,3 triliun. Laporan telah diserahkan secara resmi kepada DPR RI pada akhir April 2026.", dokumen:["LHP_APBN_2024_Final.pdf"] },
+  { id:7, judul:"Sosialisasi Pedoman Audit Keuangan Daerah", bidang:"kpd", tanggal:"2026-04-22", waktu:"10:00", durasi:180, lokasi:"Aula BPK Lantai 2", peserta:["BPK Perwakilan","Pemda Piloting","Inspektorat"], kategori:"Seminar", status:"done", resume:"Sosialisasi pedoman audit keuangan daerah edisi revisi 2026 kepada 15 BPK perwakilan dan pemda piloting. Pedoman baru mencakup klausul khusus untuk entitas daerah dengan kapasitas fiskal rendah.", dokumen:["Pedoman_Audit_Daerah_2026.pdf"] },
+];
+
+/* ── Helpers ── */
+const fmt     = (d) => new Date(d).toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" });
+const fmtFull = (d) => new Date(d).toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+const today   = ()  => new Date().toISOString().split("T")[0];
+
+/* ── FEATURE 1 · Google Calendar Link Generator ── */
+/* ── FEATURE 3 · WhatsApp Notification Link ── */
+function generateWALink(a) {
+  const b          = BIDANG[a.bidang];
+  const pesertaStr = Array.isArray(a.peserta) ? a.peserta.join(", ") : (a.peserta || "");
+  const msg =
+    `📋 *NOTIFIKASI AGENDA — BPK RI*\n\n` +
+    `*${a.judul}*\n\n` +
+    `📅 ${fmtFull(a.tanggal)} | ${a.waktu} WIB\n` +
+    `⏱️ Durasi: ${a.durasi} menit\n` +
+    `📍 ${a.lokasi}\n` +
+    `🏷️ ${a.kategori}\n` +
+    `👥 Peserta: ${pesertaStr}\n\n` +
+    `📝 *Resume:*\n${a.resume || "-"}\n\n` +
+    `_Bidang ${b?.label || ""} · Smart Agenda BPK RI_`;
+  return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+}
+
+/* ── FEATURE 4 · Export Notulen (PDF / Word) ── */
+function exportNotulen(a, format) {
+  const b          = BIDANG[a.bidang];
+  const pesertaArr = Array.isArray(a.peserta) ? a.peserta : [];
+  const dokArr     = Array.isArray(a.dokumen)  ? a.dokumen  : [];
+
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Notulen — ${a.judul}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Times New Roman',serif;max-width:720px;margin:40px auto;padding:0 40px;color:#1a1a1a;font-size:13px;line-height:1.6}
+  .kop{text-align:center;padding-bottom:16px;margin-bottom:28px;border-bottom:3px double #0f2044}
+  .kop-inst{font-size:11px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;color:#374151}
+  .kop-judul{font-size:17px;font-weight:bold;margin:10px 0 4px;color:#0f2044}
+  .kop-sub{font-size:12px;color:#64748b}
+  .judul-kegiatan{text-align:center;font-size:14px;font-weight:bold;margin:0 0 24px;text-transform:uppercase;letter-spacing:.04em}
+  .meta{width:100%;border-collapse:collapse;margin:0 0 24px}
+  .meta td{padding:8px 12px;border:1px solid #d1d5db;font-size:12px}
+  .meta td:first-child{font-weight:bold;color:#374151;width:140px;background:#f8fafc;text-transform:uppercase;font-size:10px;letter-spacing:.06em}
+  .section-title{font-size:11px;font-weight:bold;color:#0f2044;text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid #bfdbfe;padding-bottom:6px;margin:24px 0 12px}
+  .resume-box{background:#f0fdf4;border-left:4px solid #059669;padding:14px 18px;border-radius:0 8px 8px 0;line-height:1.9;color:#166534;font-size:13px}
+  .peserta-wrap{display:flex;flex-wrap:wrap;gap:6px}
+  .peserta-tag{background:#f1f5f9;border:1px solid #e2e8f0;padding:3px 12px;border-radius:99px;font-size:11px;color:#374151}
+  .dok-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f8fafc;border-radius:6px;margin-bottom:4px;font-size:12px;color:#1e40af;border:1px solid #e5e7eb}
+  .ttd-wrap{margin-top:56px;display:flex;justify-content:flex-end}
+  .ttd{text-align:center;min-width:220px}
+  .ttd-city{font-size:12px;margin-bottom:64px}
+  .ttd-line{border-bottom:1px solid #1a1a1a;margin-bottom:6px}
+  .ttd-name{font-size:12px;font-weight:bold}
+  .ttd-role{font-size:11px;color:#64748b}
+  .footer{margin-top:32px;border-top:1px solid #e5e7eb;padding-top:12px;display:flex;justify-content:space-between;font-size:10px;color:#94a3b8}
+  @media print{body{margin:20px;padding:0 20px}}
+</style>
+</head><body>
+
+<div class="kop">
+  <div class="kop-inst">Badan Pemeriksa Keuangan Republik Indonesia</div>
+  <div class="kop-judul">NOTULEN KEGIATAN</div>
+  <div class="kop-sub">${a.kategori || "Kegiatan"} &nbsp;·&nbsp; Bidang ${b?.label || ""}</div>
+</div>
+
+<div class="judul-kegiatan">${a.judul}</div>
+
+<table class="meta">
+  <tr><td>Tanggal</td><td>${fmtFull(a.tanggal)}</td></tr>
+  <tr><td>Waktu</td><td>${a.waktu} WIB &nbsp;(durasi ${a.durasi} menit)</td></tr>
+  <tr><td>Lokasi</td><td>${a.lokasi}</td></tr>
+  <tr><td>Kategori</td><td>${a.kategori}</td></tr>
+  <tr><td>Bidang</td><td>${b?.label || ""}</td></tr>
+</table>
+
+<div class="section-title">I. Peserta Kegiatan</div>
+<div class="peserta-wrap">
+  ${pesertaArr.map(p => `<span class="peserta-tag">${p}</span>`).join("")}
+</div>
+
+<div class="section-title">II. Resume / Ringkasan Kegiatan</div>
+<div class="resume-box">${a.resume || "-"}</div>
+
+${dokArr.length > 0 ? `
+<div class="section-title">III. Dokumen Terlampir</div>
+${dokArr.map(d => `<div class="dok-item">📄 ${d}</div>`).join("")}
+` : ""}
+
+<div class="ttd-wrap">
+  <div class="ttd">
+    <div class="ttd-city">Jakarta, ${fmt(a.tanggal)}</div>
+    <div class="ttd-line"></div>
+    <div class="ttd-name">( _______________________ )</div>
+    <div class="ttd-role">Notulis / Penanggung Jawab</div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>Smart Agenda · BPK RI</span>
+  <span>Dicetak: ${new Date().toLocaleDateString("id-ID", {day:"numeric",month:"long",year:"numeric"})}</span>
+</div>
+</body></html>`;
+
+  if (format === "pdf") {
+    const win = window.open("", "_blank");
+    if (win) {
+      win.document.write(html);
+      win.document.close();
+      setTimeout(() => win.print(), 600);
+    }
+  } else {
+    const blob = new Blob([html], { type: "application/msword" });
+    const url  = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href     = url;
+    link.download = `Notulen_${(a.judul || "agenda").replace(/\s+/g, "_").substring(0, 40)}.doc`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+}
+
+/* ── FEATURE 6 · Export Rekap XLSX ── */
+async function loadXLSX() {
+  if (window.XLSX) return window.XLSX;
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload = () => res(window.XLSX);
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+async function exportRekap(activities, label) {
+  const XL = await loadXLSX();
+  const headers = ["No","Judul","Bidang","Kategori","Tanggal","Waktu","Durasi (menit)","Lokasi","Peserta","Status","Resume"];
+  const rows = activities.map((a, i) => [
+    i + 1,
+    a.judul || "",
+    BIDANG[a.bidang]?.label || a.bidang,
+    a.kategori || "",
+    a.tanggal || "",
+    a.waktu || "",
+    Number(a.durasi) || 0,
+    a.lokasi || "",
+    Array.isArray(a.peserta) ? a.peserta.join("; ") : (a.peserta || ""),
+    { upcoming:"Mendatang", done:"Selesai", ongoing:"Berlangsung" }[a.status] || a.status,
+    a.resume || "",
+  ]);
+  const ws   = XL.utils.aoa_to_sheet([headers, ...rows]);
+  ws["!cols"] = [4,40,34,20,11,7,12,28,38,11,60].map(w => ({ wch: w }));
+  // Bold header row
+  headers.forEach((_, ci) => {
+    const cell = ws[XL.utils.encode_cell({ r:0, c:ci })];
+    if (cell) cell.s = { font:{ bold:true }, fill:{ fgColor:{ rgb:"0F2044" } }, font_color:"FFFFFF" };
+  });
+  const wb = XL.utils.book_new();
+  XL.utils.book_append_sheet(wb, ws, "Rekap Agenda");
+  XL.writeFile(wb, `Rekap_Agenda_BPK_${label || new Date().toISOString().split("T")[0]}.xlsx`);
+}
+
+/* ── Shared UI ── */
+function BidangBadge({ bidang, size = "sm" }) {
+  const b = BIDANG[bidang];
+  if (!b) return null;
+  const p  = size === "sm" ? "2px 8px" : "4px 12px";
+  const fs = size === "sm" ? 11 : 12;
+  return (
+    <span style={{ background:b.bg, color:b.color, padding:p, borderRadius:99, fontSize:fs, fontWeight:700, whiteSpace:"nowrap" }}>
+      {b.short}
+    </span>
+  );
+}
+
+function StatusBadge({ status }) {
+  const map = {
+    upcoming: ["#d1fae5","#065f46","Mendatang"],
+    done:     ["#f1f5f9","#475569","Selesai"],
+    ongoing:  ["#fef3c7","#92400e","Berlangsung"],
+  };
+  const [bg, col, label] = map[status] || map.upcoming;
+  return <span style={{ background:bg, color:col, padding:"2px 8px", borderRadius:99, fontSize:11, fontWeight:600 }}>{label}</span>;
+}
+
+/* ── FEATURE 2 · Sidebar with per-bidang filter ── */
+function Sidebar({ view, setView, activities, currentBidang, setCurrentBidang, userRole, onReset }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const upcomingCount = activities.filter(a => a.tanggal >= today() && a.status !== "done").length;
+  const tomorrow = (() => { const d = new Date(); d.setDate(d.getDate()+1); return d.toISOString().split("T")[0]; })();
+  const h1Count  = activities.filter(a => a.tanggal === tomorrow && a.status !== "done").length;
+  const nav = [
+    { id:"dashboard", icon:"🏠", label:"Dashboard" },
+    { id:"agenda",    icon:"📋", label:"Semua Agenda", badge: activities.length },
+    { id:"upcoming",  icon:"📅", label:"Mendatang",    badge: upcomingCount },
+    { id:"kalender",  icon:"🗓️", label:"Kalender" },
+    { id:"done",      icon:"✅", label:"Selesai" },
+  ];
+
+  if (collapsed) return (
+    <div style={{ width:52, background:"#0f2044", display:"flex", flexDirection:"column", alignItems:"center", padding:"12px 0", flexShrink:0, gap:4 }}>
+      <button onClick={() => setCollapsed(false)}
+        style={{ width:36, height:36, background:"rgba(255,255,255,0.1)", border:"none", borderRadius:8, cursor:"pointer", color:"white", fontSize:16, marginBottom:8 }}>
+        ▶
+      </button>
+      {nav.map(n => (
+        <button key={n.id} onClick={() => setView(n.id)} title={n.label}
+          style={{ width:36, height:36, background: view===n.id ? "rgba(255,255,255,0.15)" : "transparent", border:"none", borderRadius:8, cursor:"pointer", fontSize:16, position:"relative" }}>
+          {n.icon}
+          {n.badge > 0 && <span style={{ position:"absolute", top:2, right:2, background:"#f59e0b", width:8, height:8, borderRadius:"50%", display:"block" }} />}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <div style={{ width:220, background:"#0f2044", display:"flex", flexDirection:"column", flexShrink:0 }}>
+      {/* Logo */}
+      <div style={{ padding:"20px 20px 16px", borderBottom:"1px solid rgba(255,255,255,0.08)" }}>
+        <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+          <div style={{ width:36, height:36, borderRadius:8, overflow:"hidden", flexShrink:0, background:"white", display:"flex", alignItems:"center", justifyContent:"center" }}>
+            <img src={LOGO_BPK} alt="BPK RI" style={{ width:"100%", height:"100%", objectFit:"contain" }} />
+          </div>
+          <div style={{ flex:1 }}>
+            <div style={{ color:"white", fontWeight:800, fontSize:13, lineHeight:1.2 }}>Smart Agenda</div>
+            <div style={{ color:"#94a3b8", fontSize:10, fontWeight:500 }}>Staf Ahli BPK RI</div>
+          </div>
+          <button onClick={() => setCollapsed(true)} title="Lipat sidebar"
+            style={{ background:"rgba(255,255,255,0.08)", border:"none", color:"#94a3b8", width:24, height:24, borderRadius:6, cursor:"pointer", fontSize:12, display:"flex", alignItems:"center", justifyContent:"center" }}>
+            ◀
+          </button>
+        </div>
+      </div>
+
+      <div style={{ padding:"12px", flex:1, overflowY:"auto" }}>
+        {/* Nav */}
+        <div style={{ fontSize:10, color:"#64748b", fontWeight:700, letterSpacing:"0.08em", padding:"0 8px 8px" }}>NAVIGASI</div>
+        {nav.map(n => (
+          <button key={n.id} onClick={() => setView(n.id)}
+            style={{ width:"100%", display:"flex", alignItems:"center", gap:10, padding:"9px 12px", borderRadius:8, border:"none", cursor:"pointer", marginBottom:2,
+              background: view===n.id ? "rgba(255,255,255,0.12)" : "transparent",
+              color:      view===n.id ? "white" : "#94a3b8",
+              fontFamily:"inherit", fontSize:13, fontWeight: view===n.id ? 700 : 500, textAlign:"left" }}>
+            <span style={{ fontSize:15 }}>{n.icon}</span>
+            <span style={{ flex:1 }}>{n.label}</span>
+            {n.badge !== undefined && <span style={{ background:"rgba(255,255,255,0.15)", color:"#cbd5e1", fontSize:10, fontWeight:700, padding:"1px 6px", borderRadius:99 }}>{n.badge}</span>}
+          </button>
+        ))}
+
+        {/* Admin-only: bidang filter */}
+        {isAdmin(userRole) && (<>
+        <div style={{ fontSize:10, color:"#64748b", fontWeight:700, letterSpacing:"0.08em", padding:"16px 8px 8px" }}>FILTER BIDANG</div>
+        <div style={{ fontSize:10, color:"#475569", padding:"0 8px 8px", lineHeight:1.5 }}>Filter agenda per bidang</div>
+
+        {/* Semua */}
+        <button onClick={() => { setCurrentBidang("all"); setView("agenda"); }}
+          style={{ width:"100%", display:"flex", alignItems:"center", gap:8, padding:"7px 12px", borderRadius:8, border:"none", cursor:"pointer", marginBottom:2,
+            background: currentBidang==="all" ? "rgba(255,255,255,0.15)" : "transparent",
+            color:      currentBidang==="all" ? "white" : "#94a3b8",
+            fontFamily:"inherit", fontSize:12, fontWeight: currentBidang==="all" ? 700 : 500, textAlign:"left" }}>
+          <span style={{ width:8, height:8, borderRadius:"50%", background:"#64748b", flexShrink:0 }}></span>
+          <span style={{ flex:1 }}>Semua Bidang</span>
+          <span style={{ color:"#475569", fontSize:10 }}>{activities.length}</span>
+        </button>
+
+        {Object.entries(BIDANG).map(([k, b]) => {
+          const cnt     = activities.filter(a => a.bidang === k).length;
+          const isActive = currentBidang === k;
+          return (
+            <button key={k} onClick={() => { setCurrentBidang(k); setView("agenda"); }}
+              style={{ width:"100%", display:"flex", alignItems:"center", gap:8, padding:"7px 12px", borderRadius:8, border:"none", cursor:"pointer", marginBottom:2,
+                background: isActive ? "rgba(255,255,255,0.15)" : "transparent",
+                color:      isActive ? "white" : "#94a3b8",
+                fontFamily:"inherit", fontSize:12, fontWeight: isActive ? 700 : 500, textAlign:"left" }}>
+              <span style={{ width:8, height:8, borderRadius:"50%", background:b.color, flexShrink:0 }}></span>
+              <span style={{ flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{b.label}</span>
+              {isActive && <span style={{ background:b.color, color:"white", fontSize:9, fontWeight:800, padding:"1px 5px", borderRadius:99, flexShrink:0 }}>AKTIF</span>}
+              {!isActive && <span style={{ color:"#475569", fontSize:10 }}>{cnt}</span>}
+            </button>
+          );
+        })}
+        </>)}
+
+        {/* Non-admin: show locked bidang label */}
+        {!isAdmin(userRole) && (
+          <div style={{ margin:"16px 8px 4px", padding:"10px 12px", background:"rgba(255,255,255,0.06)", borderRadius:8, border:"1px solid rgba(255,255,255,0.08)" }}>
+            <div style={{ fontSize:10, color:"#64748b", fontWeight:700, letterSpacing:"0.08em", marginBottom:4 }}>AKSES BIDANG</div>
+            <div style={{ display:"flex", alignItems:"center", gap:7 }}>
+              <span style={{ width:8, height:8, borderRadius:"50%", background:BIDANG[userRole]?.color || "#94a3b8", flexShrink:0 }}></span>
+              <span style={{ fontSize:12, color:"white", fontWeight:700 }}>{BIDANG[userRole]?.short}</span>
+              <span style={{ fontSize:11, color:"#64748b" }}>· hanya bidang ini</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Reminder shortcut */}
+      <div style={{ padding:"0 12px 12px" }}>
+        <button onClick={() => setView("__reminder__")}
+          style={{ width:"100%", display:"flex", alignItems:"center", gap:8, padding:"9px 12px", borderRadius:8, border:"none", cursor:"pointer",
+            background: h1Count > 0 ? "rgba(245,158,11,0.15)" : "rgba(255,255,255,0.06)",
+            color: h1Count > 0 ? "#fbbf24" : "#94a3b8",
+            fontFamily:"inherit", fontSize:13, fontWeight:600, textAlign:"left" }}>
+          <span style={{ fontSize:15 }}>🔔</span>
+          <span style={{ flex:1 }}>Reminder</span>
+          {h1Count > 0 && (
+            <span style={{ background:"#f59e0b", color:"white", fontSize:10, fontWeight:800, padding:"1px 7px", borderRadius:99 }}>
+              {h1Count} H-1
+            </span>
+          )}
+        </button>
+      </div>
+
+      <div style={{ padding:"12px 16px", borderTop:"1px solid rgba(255,255,255,0.08)", display:"flex", flexDirection:"column", gap:6 }}>
+        {onReset && (
+          <button onClick={onReset}
+            style={{ width:"100%", padding:"7px", background:"rgba(239,68,68,0.1)", border:"1px solid rgba(239,68,68,0.2)", color:"#f87171", borderRadius:7, fontSize:11, fontWeight:600, cursor:"pointer", fontFamily:"inherit", textAlign:"center" }}>
+            🔄 Reset ke Data Awal
+          </button>
+        )}
+        <div style={{ fontSize:10, color:"#475569", textAlign:"center" }}>v3.0 · Smart Agenda BPK</div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Chart: Bar (trend per bulan) ── */
+function BarChart({ activities }) {
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(); d.setMonth(d.getMonth() - 5 + i);
+    return { key: d.toISOString().slice(0, 7), label: d.toLocaleDateString("id-ID", { month:"short" }), year: d.getFullYear() };
+  });
+  const counts = months.map(m => activities.filter(a => a.tanggal.slice(0, 7) === m.key).length);
+  const max    = Math.max(...counts, 1);
+  const H = 80, W = 280, barW = 28, gap = (W - months.length * barW) / (months.length + 1);
+
+  return (
+    <svg width="100%" viewBox={`0 0 ${W} ${H + 28}`} style={{ display:"block" }}>
+      {counts.map((c, i) => {
+        const x   = gap + i * (barW + gap);
+        const bh  = Math.max((c / max) * H, c > 0 ? 6 : 2);
+        const y   = H - bh;
+        const cur = months[i].key === new Date().toISOString().slice(0, 7);
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width={barW} height={bh} rx={4}
+              fill={cur ? "#1d4ed8" : "#bfdbfe"} />
+            {c > 0 && <text x={x + barW/2} y={y - 5} textAnchor="middle" fontSize="9" fill="#64748b" fontFamily="inherit" fontWeight="600">{c}</text>}
+            <text x={x + barW/2} y={H + 16} textAnchor="middle" fontSize="9" fill={cur ? "#1d4ed8" : "#94a3b8"} fontFamily="inherit" fontWeight={cur ? "700" : "500"}>{months[i].label}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/* ── Chart: Donut (distribusi kategori) ── */
+function DonutChart({ activities }) {
+  const cats = {};
+  activities.forEach(a => { cats[a.kategori] = (cats[a.kategori] || 0) + 1; });
+  const entries = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const total   = entries.reduce((s, [, v]) => s + v, 0);
+  const COLORS  = ["#1d4ed8","#059669","#7c3aed","#0891b2","#d97706","#dc2626"];
+
+  if (total === 0) return <div style={{ textAlign:"center", color:"#94a3b8", fontSize:12, padding:"20px 0" }}>Belum ada data</div>;
+
+  let angle = -Math.PI / 2;
+  const R = 42, cx = 54, cy = 54;
+  const slices = entries.map(([label, val], i) => {
+    const frac  = val / total;
+    const sweep = frac * 2 * Math.PI;
+    const x1    = cx + R * Math.cos(angle);
+    const y1    = cy + R * Math.sin(angle);
+    angle      += sweep;
+    const x2    = cx + R * Math.cos(angle);
+    const y2    = cy + R * Math.sin(angle);
+    const large = sweep > Math.PI ? 1 : 0;
+    return { label, val, frac, path:`M${cx},${cy} L${x1},${y1} A${R},${R} 0 ${large},1 ${x2},${y2} Z`, color:COLORS[i] };
+  });
+
+  return (
+    <div style={{ display:"flex", alignItems:"center", gap:16 }}>
+      <svg width={108} height={108} viewBox="0 0 108 108" style={{ flexShrink:0 }}>
+        {slices.map((s, i) => <path key={i} d={s.path} fill={s.color} stroke="white" strokeWidth="2" />)}
+        <circle cx={cx} cy={cy} r={24} fill="white" />
+        <text x={cx} y={cy - 4} textAnchor="middle" fontSize="13" fontWeight="800" fill="#0f172a" fontFamily="inherit">{total}</text>
+        <text x={cx} y={cy + 10} textAnchor="middle" fontSize="8" fill="#94a3b8" fontFamily="inherit">agenda</text>
+      </svg>
+      <div style={{ flex:1, display:"flex", flexDirection:"column", gap:5 }}>
+        {slices.map((s, i) => (
+          <div key={i} style={{ display:"flex", alignItems:"center", gap:6 }}>
+            <div style={{ width:8, height:8, borderRadius:2, background:s.color, flexShrink:0 }} />
+            <div style={{ flex:1, fontSize:11, color:"#374151", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{s.label}</div>
+            <div style={{ fontSize:11, fontWeight:700, color:s.color }}>{s.val}</div>
+            <div style={{ fontSize:10, color:"#94a3b8", minWidth:30, textAlign:"right" }}>{Math.round(s.frac * 100)}%</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── FEATURE · WA Rekap Harian ── */
+function generateWAHarian(activities) {
+  const td      = today();
+  const list    = activities.filter(a => a.tanggal === td).sort((a, b) => a.waktu.localeCompare(b.waktu));
+  const tgl     = new Date().toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+
+  if (list.length === 0) {
+    const msg = `📋 *AGENDA HARI INI*\n${tgl}\n\n_Tidak ada agenda hari ini._\n\n— Smart Agenda BPK RI`;
+    return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  }
+
+  const baris = list.map((a, i) => {
+    const b = BIDANG[a.bidang];
+    return `${i + 1}. *${a.waktu} WIB* — ${a.judul}\n   📍 ${a.lokasi || "-"}  ·  [${b?.short || a.bidang}]`;
+  }).join("\n\n");
+
+  const msg =
+    `📋 *AGENDA HARI INI*\n` +
+    `${tgl}\n\n` +
+    `${baris}\n\n` +
+    `_Total: ${list.length} kegiatan_\n` +
+    `— Smart Agenda BPK RI`;
+
+  return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+}
+
+/* ── Calendar Export Helpers ── */
+function toCalDT(tanggal, waktu, durasiMenit = 60) {
+  const [y, m, d] = tanggal.split("-").map(Number);
+  const [h, mi]   = (waktu || "09:00").split(":").map(Number);
+  // Convert from WIB (GMT+7) to UTC
+  const startUTC  = new Date(Date.UTC(y, m - 1, d, h - 7, mi));
+  const endUTC    = new Date(startUTC.getTime() + durasiMenit * 60000);
+  const fmt = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  return { start: fmt(startUTC), end: fmt(endUTC), startLocal: startUTC, endLocal: endUTC };
+}
+
+function generateGCalLink(a) {
+  const { start, end } = toCalDT(a.tanggal, a.waktu, parseInt(a.durasi) || 60);
+  const params = new URLSearchParams({
+    action:   "TEMPLATE",
+    text:     a.judul,
+    dates:    `${start}/${end}`,
+    details:  `${a.resume || ""}\n\nPeserta: ${Array.isArray(a.peserta) ? a.peserta.join(", ") : a.peserta}\nKategori: ${a.kategori}`,
+    location: a.lokasi || "",
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
+
+function generateOutlookLink(a) {
+  // Outlook startdt/enddt harus dalam waktu LOKAL (WIB), bukan UTC.
+  // Format: YYYY-MM-DDTHH:mm:ss (tanpa Z, tanpa offset)
+  const [y, m, d]  = a.tanggal.split("-").map(Number);
+  const [h, mi]    = (a.waktu || "09:00").split(":").map(Number);
+  const durasiMenit = parseInt(a.durasi) || 60;
+
+  // Hitung end time dalam waktu lokal WIB
+  const totalMiStart = h * 60 + mi;
+  const totalMiEnd   = totalMiStart + durasiMenit;
+  const endH  = Math.floor(totalMiEnd / 60) % 24;
+  const endMi = totalMiEnd % 60;
+  const endD  = d + Math.floor(totalMiEnd / (60 * 24)); // handle overflow ke hari berikutnya
+
+  const pad  = (n) => String(n).padStart(2, "0");
+  // Format lokal: YYYY-MM-DDTHH:mm:ss
+  const startLocal = `${a.tanggal}T${pad(h)}:${pad(mi)}:00`;
+  const endDate    = totalMiEnd >= 24 * 60
+    ? (() => {
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        dt.setUTCDate(dt.getUTCDate() + Math.floor(totalMiEnd / (60 * 24)));
+        return dt.toISOString().split("T")[0];
+      })()
+    : a.tanggal;
+  const endLocal = `${endDate}T${pad(endH)}:${pad(endMi)}:00`;
+
+  const params = new URLSearchParams({
+    subject:   a.judul,
+    startdt:   startLocal,
+    enddt:     endLocal,
+    body:      `${a.resume || ""}\n\nPeserta: ${Array.isArray(a.peserta) ? a.peserta.join(", ") : a.peserta}`,
+    location:  a.lokasi || "",
+    path:      "/calendar/action/compose",
+    rru:       "addevent",
+  });
+  return `https://outlook.live.com/calendar/0/deeplink/compose?${params}`;
+}
+
+function exportAllCalendar(activities) {
+  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Smart Agenda BPK RI//ID"];
+  activities.forEach(a => {
+    const { start, end } = toCalDT(a.tanggal, a.waktu, parseInt(a.durasi) || 60);
+    const uid = `${a.id}@smart-agenda-bpk`;
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${uid}`,
+      `SUMMARY:${a.judul}`,
+      `DTSTART:${start}`,
+      `DTEND:${end}`,
+      `LOCATION:${a.lokasi || ""}`,
+      `DESCRIPTION:${(a.resume || "").replace(/\n/g, "\\n")}`,
+      "END:VEVENT",
+    );
+  });
+  lines.push("END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n")], { type:"text/calendar;charset=utf-8" });
+  const url  = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = "Agenda_BPK.ics"; link.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ── Dashboard ── */
+function Dashboard({ activities, setSelectedActivity, setView, currentBidang }) {
+  const td          = today();
+  const upcoming    = activities.filter(a => a.tanggal >= td && a.status !== "done").sort((a,b) => a.tanggal.localeCompare(b.tanggal));
+  const todayActs   = activities.filter(a => a.tanggal === td);
+  const doneCount   = activities.filter(a => a.status === "done").length;
+  const totalDurasi = Math.round(activities.reduce((s, a) => s + (parseInt(a.durasi) || 0), 0) / 60);
+  const bidangLabel = currentBidang !== "all" ? BIDANG[currentBidang]?.label : null;
+
+  const statCards = [
+    { label:"Total Agenda", value:activities.length, icon:"📋", color:"#1d4ed8", bg:"#eff6ff", sub:"kegiatan tercatat" },
+    { label:"Mendatang",    value:upcoming.length,    icon:"📅", color:"#059669", bg:"#ecfdf5", sub:"perlu persiapan" },
+    { label:"Hari Ini",     value:todayActs.length,   icon:"🎯", color:"#d97706", bg:"#fffbeb", sub:"agenda aktif" },
+    { label:"Selesai",      value:doneCount,          icon:"✅", color:"#7c3aed", bg:"#f5f3ff", sub:`${activities.length ? Math.round(doneCount/activities.length*100) : 0}% completion` },
+    { label:"Total Durasi", value:`${totalDurasi}j`,  icon:"⏱️", color:"#0891b2", bg:"#ecfeff", sub:"jam kegiatan" },
+  ];
+
+  return (
+    <div>
+      <div style={{ marginBottom:20 }}>
+        <h2 style={{ fontSize:22, fontWeight:800, color:"#0f172a", margin:0 }}>
+          Selamat datang 👋 {bidangLabel && <span style={{ fontSize:16, color:"#64748b" }}>— {bidangLabel}</span>}
+        </h2>
+        <p style={{ color:"#64748b", margin:"4px 0 0", fontSize:14 }}>
+          {fmtFull(new Date().toISOString().split("T")[0])} · {upcoming.length > 0 ? `${upcoming.length} agenda mendatang` : "Tidak ada agenda mendatang"}
+        </p>
+      </div>
+
+      {/* Stat cards — 5 kolom */}
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(5,1fr)", gap:10, marginBottom:20 }}>
+        {statCards.map(s => (
+          <div key={s.label} style={{ background:"white", border:"1px solid #e5e7eb", borderRadius:12, padding:"14px 16px" }}>
+            <div style={{ fontSize:20, marginBottom:4 }}>{s.icon}</div>
+            <div style={{ fontSize:26, fontWeight:800, color:s.color, lineHeight:1 }}>{s.value}</div>
+            <div style={{ fontSize:11, color:"#64748b", fontWeight:600, marginTop:4 }}>{s.label}</div>
+            <div style={{ fontSize:10, color:"#94a3b8", marginTop:1 }}>{s.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Analytics row */}
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16, marginBottom:16 }}>
+
+        {/* Bar chart — trend 6 bulan */}
+        <div style={{ background:"white", border:"1px solid #e5e7eb", borderRadius:12, padding:20 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
+            <div>
+              <div style={{ fontSize:14, fontWeight:700, color:"#0f172a" }}>📈 Trend Agenda 6 Bulan</div>
+              <div style={{ fontSize:11, color:"#94a3b8", marginTop:2 }}>Jumlah kegiatan per bulan</div>
+            </div>
+          </div>
+          <BarChart activities={activities} />
+        </div>
+
+        {/* Donut — distribusi kategori */}
+        <div style={{ background:"white", border:"1px solid #e5e7eb", borderRadius:12, padding:20 }}>
+          <div style={{ marginBottom:14 }}>
+            <div style={{ fontSize:14, fontWeight:700, color:"#0f172a" }}>🍩 Distribusi Kategori</div>
+            <div style={{ fontSize:11, color:"#94a3b8", marginTop:2 }}>Jenis kegiatan terbanyak</div>
+          </div>
+          <DonutChart activities={activities} />
+        </div>
+      </div>
+
+      {/* Bidang progress bars */}
+      <div style={{ background:"white", border:"1px solid #e5e7eb", borderRadius:12, padding:20, marginBottom:16 }}>
+        <div style={{ fontSize:14, fontWeight:700, color:"#0f172a", marginBottom:14 }}>📊 Distribusi per Bidang</div>
+        <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+          {Object.entries(BIDANG).map(([k, b]) => {
+            const cnt  = activities.filter(a => a.bidang === k).length;
+            const done = activities.filter(a => a.bidang === k && a.status === "done").length;
+            const pct  = activities.length ? Math.round(cnt / activities.length * 100) : 0;
+            const donePct = cnt ? Math.round(done / cnt * 100) : 0;
+            return (
+              <div key={k}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                    <span style={{ background:b.bg, color:b.color, fontSize:10, fontWeight:800, padding:"2px 7px", borderRadius:99 }}>{b.short}</span>
+                    <span style={{ fontSize:12, color:"#374151", fontWeight:600 }}>{b.label}</span>
+                  </div>
+                  <div style={{ fontSize:11, color:"#64748b" }}>{cnt} agenda · {donePct}% selesai</div>
+                </div>
+                <div style={{ background:"#f1f5f9", borderRadius:99, height:7, overflow:"hidden" }}>
+                  <div style={{ width:`${pct}%`, height:"100%", background: `linear-gradient(90deg, ${b.color}, ${b.color}bb)`, borderRadius:99, transition:"width 0.6s ease" }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {todayActs.length > 0 ? (
+        <div style={{ background:"#fffbeb", border:"1px solid #fde68a", borderRadius:12, padding:16, marginBottom:16 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
+            <div style={{ fontSize:13, fontWeight:700, color:"#92400e" }}>🎯 Agenda Hari Ini</div>
+            <a href={generateWAHarian(todayActs)} target="_blank" rel="noreferrer"
+              style={{ display:"flex", alignItems:"center", gap:5, padding:"5px 12px", background:"#dcfce7", color:"#166534", border:"1px solid #bbf7d0", borderRadius:8, fontSize:12, fontWeight:700, textDecoration:"none" }}>
+              💬 Kirim ke WA
+            </a>
+          </div>
+          {todayActs.map(a => (
+            <div key={a.id} onClick={() => setSelectedActivity(a)}
+              style={{ background:"white", borderRadius:8, padding:"10px 14px", marginBottom:6, cursor:"pointer", display:"flex", alignItems:"center", gap:10, border:"1px solid #fde68a" }}>
+              <span style={{ fontSize:12, fontWeight:700, color:"#92400e", minWidth:40 }}>{a.waktu}</span>
+              <span style={{ flex:1, fontWeight:600, color:"#0f172a", fontSize:13 }}>{a.judul}</span>
+              <BidangBadge bidang={a.bidang} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div style={{ background:"#f8fafc", border:"1px solid #e5e7eb", borderRadius:12, padding:"14px 16px", marginBottom:16, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+          <span style={{ fontSize:13, color:"#94a3b8" }}>🎯 Tidak ada agenda hari ini</span>
+          <a href={generateWAHarian([])} target="_blank" rel="noreferrer"
+            style={{ display:"flex", alignItems:"center", gap:5, padding:"5px 12px", background:"white", color:"#94a3b8", border:"1px solid #e5e7eb", borderRadius:8, fontSize:12, fontWeight:600, textDecoration:"none" }}>
+            💬 Kirim ke WA
+          </a>
+        </div>
+      )}
+
+      <div style={{ background:"white", border:"1px solid #e5e7eb", borderRadius:12, padding:20 }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
+          <div style={{ fontSize:15, fontWeight:700, color:"#0f172a" }}>📅 Agenda Mendatang</div>
+          <button onClick={() => setView("upcoming")} style={{ fontSize:12, color:"#1d4ed8", background:"none", border:"none", cursor:"pointer", fontWeight:600 }}>Lihat semua →</button>
+        </div>
+        {upcoming.slice(0,5).map(a => (
+          <ActivityRow key={a.id} activity={a} onClick={() => setSelectedActivity(a)} />
+        ))}
+        {upcoming.length === 0 && <div style={{ color:"#94a3b8", fontSize:13, textAlign:"center", padding:"20px 0" }}>Tidak ada agenda mendatang</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ── Activity Row ── */
+function ActivityRow({ activity: a, onClick, onToggleDone }) {
+  return (
+    <div style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 12px", borderRadius:8, marginBottom:4 }}
+      onMouseEnter={e => e.currentTarget.style.background="#f8fafc"}
+      onMouseLeave={e => e.currentTarget.style.background="transparent"}>
+      {/* Quick done toggle */}
+      {onToggleDone && (
+        <button
+          onClick={e => { e.stopPropagation(); onToggleDone(a); }}
+          title={a.status === "done" ? "Batalkan selesai" : "Tandai selesai"}
+          style={{
+            width:22, height:22, borderRadius:6, border:`2px solid ${a.status==="done" ? "#059669" : "#d1d5db"}`,
+            background: a.status==="done" ? "#059669" : "white", color:"white",
+            display:"flex", alignItems:"center", justifyContent:"center",
+            fontSize:11, cursor:"pointer", flexShrink:0, padding:0, lineHeight:1,
+          }}>
+          {a.status === "done" ? "✓" : ""}
+        </button>
+      )}
+      <div onClick={onClick} style={{ display:"flex", alignItems:"center", gap:12, flex:1, cursor:"pointer" }}>
+        <div style={{ minWidth:42, textAlign:"center" }}>
+          <div style={{ fontSize:11, color:"#64748b", fontWeight:600 }}>{new Date(a.tanggal).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</div>
+          <div style={{ fontSize:10, color:"#94a3b8" }}>{a.waktu}</div>
+        </div>
+        <div style={{ width:3, height:36, borderRadius:99, background:BIDANG[a.bidang]?.color || "#94a3b8", flexShrink:0 }}></div>
+        <div style={{ flex:1, overflow:"hidden" }}>
+          <div style={{ fontSize:13, fontWeight:600, color: a.status==="done" ? "#94a3b8" : "#0f172a", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", textDecoration: a.status==="done" ? "line-through" : "none" }}>{a.judul}</div>
+          <div style={{ fontSize:11, color:"#64748b" }}>{a.lokasi} · {a.durasi} menit</div>
+        </div>
+        <BidangBadge bidang={a.bidang} />
+        <StatusBadge status={a.status} />
+      </div>
+    </div>
+  );
+}
+
+/* ── Agenda List View ── */
+function AgendaList({ activities, filterBidang, setFilterBidang, setSelectedActivity, onToggleDone }) {
+  const filtered = filterBidang === "all" ? activities : activities.filter(a => a.bidang === filterBidang);
+  const sorted   = [...filtered].sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+  return (
+    <div>
+      <div style={{ display:"flex", gap:8, marginBottom:20, flexWrap:"wrap" }}>
+        <button onClick={() => setFilterBidang("all")}
+          style={{ padding:"6px 16px", borderRadius:99, border:"1px solid #e5e7eb", background:filterBidang==="all"?"#0f2044":"white", color:filterBidang==="all"?"white":"#64748b", fontSize:12, fontWeight:600, cursor:"pointer" }}>
+          Semua
+        </button>
+        {Object.entries(BIDANG).map(([k,b]) => (
+          <button key={k} onClick={() => setFilterBidang(k)}
+            style={{ padding:"6px 14px", borderRadius:99, border:`1px solid ${filterBidang===k ? b.color : "#e5e7eb"}`, background:filterBidang===k?b.bg:"white", color:filterBidang===k?b.color:"#64748b", fontSize:12, fontWeight:600, cursor:"pointer" }}>
+            {b.short} · {b.label}
+          </button>
+        ))}
+      </div>
+      <div style={{ background:"white", border:"1px solid #e5e7eb", borderRadius:12, overflow:"hidden" }}>
+        <div style={{ padding:"12px 20px", borderBottom:"1px solid #f1f5f9", fontSize:12, color:"#64748b", fontWeight:600 }}>
+          {sorted.length} agenda ditemukan &nbsp;·&nbsp; <span style={{ color:"#94a3b8" }}>✓ centang untuk tandai selesai</span>
+        </div>
+        {sorted.map(a => (
+          <div key={a.id} style={{ borderBottom:"1px solid #f8fafc" }}>
+            <ActivityRow activity={a} onClick={() => setSelectedActivity(a)} onToggleDone={onToggleDone} />
+          </div>
+        ))}
+        {sorted.length === 0 && <div style={{ padding:40, textAlign:"center", color:"#94a3b8", fontSize:13 }}>Tidak ada agenda untuk bidang ini</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ── FEATURE 5 · OneDrive Modal (simulated) ── */
+function OneDriveModal({ onSelect, onClose }) {
+  const [search,   setSearch]   = useState("");
+  const [selected, setSelected] = useState([]);
+  const filtered = ONEDRIVE_DEMO.filter(f => f.name.toLowerCase().includes(search.toLowerCase()));
+
+  const toggle = (id) => setSelected(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+
+  return (
+    <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.65)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:200, padding:20 }}>
+      <div onClick={e => e.stopPropagation()}
+        style={{ background:"white", borderRadius:16, width:"100%", maxWidth:520, maxHeight:"82vh", overflow:"hidden", display:"flex", flexDirection:"column", boxShadow:"0 24px 64px rgba(0,0,0,0.35)" }}>
+
+        {/* Header */}
+        <div style={{ padding:"16px 20px", borderBottom:"1px solid #f1f5f9", display:"flex", alignItems:"center", gap:10 }}>
+          <div style={{ width:34, height:34, background:"#0078d4", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center", fontSize:18 }}>☁️</div>
+          <div>
+            <div style={{ fontSize:14, fontWeight:800, color:"#0f172a" }}>Microsoft OneDrive</div>
+            <div style={{ fontSize:11, color:"#64748b" }}>Lampirkan dokumen dari drive Anda</div>
+          </div>
+          <button onClick={onClose} style={{ marginLeft:"auto", background:"none", border:"none", cursor:"pointer", fontSize:18, color:"#94a3b8" }}>✕</button>
+        </div>
+
+        {/* Search */}
+        <div style={{ padding:"10px 16px", borderBottom:"1px solid #f1f5f9" }}>
+          <input style={{ width:"100%", padding:"8px 12px", border:"1px solid #e5e7eb", borderRadius:8, fontSize:13, fontFamily:"inherit", outline:"none", boxSizing:"border-box" }}
+            placeholder="🔍 Cari file..." value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
+
+        {/* Demo notice */}
+        <div style={{ padding:"8px 16px", background:"#fffbeb", borderBottom:"1px solid #fde68a", fontSize:11, color:"#92400e", display:"flex", gap:6, alignItems:"center" }}>
+          ⚠️ Mode demo — koneksi nyata memerlukan autentikasi Microsoft 365 / OAuth
+        </div>
+
+        {/* Files list */}
+        <div style={{ flex:1, overflow:"auto", padding:"8px 10px" }}>
+          {filtered.map(f => (
+            <div key={f.id} onClick={() => toggle(f.id)}
+              style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", borderRadius:8, cursor:"pointer", marginBottom:2,
+                background: selected.includes(f.id) ? "#eff6ff" : "transparent",
+                border:     selected.includes(f.id) ? "1px solid #bfdbfe" : "1px solid transparent" }}>
+              <span style={{ fontSize:22 }}>{FILE_ICONS[f.type] || "📄"}</span>
+              <div style={{ flex:1 }}>
+                <div style={{ fontSize:13, fontWeight:600, color:"#0f172a" }}>{f.name}</div>
+                <div style={{ fontSize:11, color:"#94a3b8" }}>{f.size} · Diubah {f.modified}</div>
+              </div>
+              {selected.includes(f.id) && <span style={{ color:"#1d4ed8", fontWeight:800, fontSize:16 }}>✓</span>}
+            </div>
+          ))}
+          {filtered.length === 0 && <div style={{ padding:32, textAlign:"center", color:"#94a3b8", fontSize:13 }}>File tidak ditemukan</div>}
+        </div>
+
+        {/* Footer */}
+        <div style={{ padding:"12px 16px", borderTop:"1px solid #f1f5f9", display:"flex", gap:8, justifyContent:"flex-end", alignItems:"center" }}>
+          {selected.length > 0 && <span style={{ fontSize:12, color:"#64748b", marginRight:"auto" }}>{selected.length} file dipilih</span>}
+          <button onClick={onClose}
+            style={{ padding:"8px 16px", background:"#f8fafc", color:"#374151", border:"1px solid #e5e7eb", borderRadius:8, fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
+            Batal
+          </button>
+          <button
+            onClick={() => { const files = ONEDRIVE_DEMO.filter(f => selected.includes(f.id)); onSelect(files.map(f => f.name)); onClose(); }}
+            disabled={selected.length === 0}
+            style={{ padding:"8px 18px", background:selected.length===0?"#e5e7eb":"#0078d4", color:"white", border:"none", borderRadius:8, fontSize:13, fontWeight:700, cursor:selected.length===0?"not-allowed":"pointer", fontFamily:"inherit" }}>
+            Lampirkan ({selected.length})
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Activity Detail Modal (with all action buttons) ── */
+function ActivityModal({ activity: a, onClose, onUpdateDokumen, onEdit, onDelete }) {
+  const b = BIDANG[a.bidang];
+  const [showOneDrive,  setShowOneDrive]  = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  return (
+    <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:100, padding:20 }}>
+      <div onClick={e => e.stopPropagation()}
+        style={{ background:"white", borderRadius:16, width:"100%", maxWidth:620, maxHeight:"92vh", overflow:"auto", boxShadow:"0 20px 60px rgba(0,0,0,0.3)" }}>
+
+        {/* Header */}
+        <div style={{ background:b?.light, borderBottom:`3px solid ${b?.color}`, padding:"20px 24px" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+            <div style={{ flex:1 }}>
+              <div style={{ display:"flex", gap:8, marginBottom:8 }}>
+                <BidangBadge bidang={a.bidang} size="md" />
+                <StatusBadge status={a.status} />
+              </div>
+              <h2 style={{ fontSize:18, fontWeight:800, color:"#0f172a", margin:0, lineHeight:1.3 }}>{a.judul}</h2>
+            </div>
+            <button onClick={onClose} style={{ background:"none", border:"none", cursor:"pointer", fontSize:20, color:"#64748b", marginLeft:12 }}>✕</button>
+          </div>
+        </div>
+
+        <div style={{ padding:"20px 24px" }}>
+
+          {/* ── Action Bar (Features 1, 3, 4, 5) ── */}
+          <div style={{ background:"#f8fafc", border:"1px solid #e5e7eb", borderRadius:12, padding:"12px 14px", marginBottom:20 }}>
+            <div style={{ fontSize:10, fontWeight:700, color:"#94a3b8", letterSpacing:"0.08em", marginBottom:8 }}>AKSI CEPAT</div>
+            <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+
+              {/* FEATURE 1 · Google Calendar */}
+              <a href={generateGCalLink(a)} target="_blank" rel="noreferrer"
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 12px", background:"white", color:"#374151", border:"1px solid #e5e7eb", borderRadius:8, fontSize:12, fontWeight:600, textDecoration:"none", cursor:"pointer" }}>
+                📅 Google Calendar
+              </a>
+
+              {/* FEATURE 3 · WhatsApp */}
+              <a href={generateWALink(a)} target="_blank" rel="noreferrer"
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 12px", background:"#dcfce7", color:"#166534", border:"1px solid #bbf7d0", borderRadius:8, fontSize:12, fontWeight:700, textDecoration:"none", cursor:"pointer" }}>
+                💬 Notif WhatsApp
+              </a>
+
+              {/* FEATURE 4 · Export PDF */}
+              <button onClick={() => exportNotulen(a, "pdf")}
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 12px", background:"#fee2e2", color:"#991b1b", border:"1px solid #fecaca", borderRadius:8, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                📄 Export PDF
+              </button>
+
+              {/* FEATURE 4 · Export Word */}
+              <button onClick={() => exportNotulen(a, "word")}
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 12px", background:"#dbeafe", color:"#1e40af", border:"1px solid #bfdbfe", borderRadius:8, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                📝 Export Word
+              </button>
+
+              {/* FEATURE 5 · OneDrive */}
+              <button onClick={() => setShowOneDrive(true)}
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 12px", background:"white", color:"#0078d4", border:"1px solid #93c5fd", borderRadius:8, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                ☁️ Lampir OneDrive
+              </button>
+            </div>
+
+            {/* Edit / Hapus / Calendar Export */}
+            <div style={{ display:"flex", gap:6, marginTop:8, paddingTop:10, borderTop:"1px solid #f1f5f9", flexWrap:"wrap" }}>
+              <button onClick={() => { onClose(); onEdit(a); }}
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 14px", background:"#fffbeb", color:"#92400e", border:"1px solid #fde68a", borderRadius:8, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                ✏️ Edit
+              </button>
+              <button onClick={() => setConfirmDelete(true)}
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 14px", background:"#fee2e2", color:"#991b1b", border:"1px solid #fecaca", borderRadius:8, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                🗑️ Hapus
+              </button>
+              <a href={generateGCalLink(a)} target="_blank" rel="noreferrer"
+                style={{ display:"flex", alignItems:"center", gap:5, padding:"7px 12px", background:"#eff6ff", color:"#1d4ed8", border:"1px solid #bfdbfe", borderRadius:8, fontSize:12, fontWeight:700, textDecoration:"none" }}>
+                📅 Google Cal
+              </a>
+              <a href={generateOutlookLink(a)} target="_blank" rel="noreferrer"
+                style={{ display:"flex", alignItems:"center", gap:5, padding:"7px 12px", background:"#f0f4ff", color:"#3730a3", border:"1px solid #c7d2fe", borderRadius:8, fontSize:12, fontWeight:700, textDecoration:"none" }}>
+                📆 Outlook
+              </a>
+            </div>
+          </div>
+
+          {/* Meta */}
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:20 }}>
+            {[
+              ["📅 Tanggal", fmtFull(a.tanggal)],
+              ["🕐 Waktu",   `${a.waktu} · ${a.durasi} menit`],
+              ["📍 Lokasi",  a.lokasi],
+              ["🏷️ Kategori", a.kategori],
+              ...(a.pic        ? [["👤 PIC",        a.pic]]        : []),
+              ...(a.keterangan ? [["📌 Keterangan", a.keterangan]] : []),
+            ].map(([k,v]) => (
+              <div key={k} style={{ background:"#f8fafc", borderRadius:8, padding:"10px 14px" }}>
+                <div style={{ fontSize:11, color:"#64748b", fontWeight:600, marginBottom:3 }}>{k}</div>
+                <div style={{ fontSize:13, color:"#0f172a", fontWeight:600 }}>{v}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Peserta */}
+          <div style={{ marginBottom:20 }}>
+            <div style={{ fontSize:12, fontWeight:700, color:"#374151", marginBottom:8 }}>👥 Peserta</div>
+            <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+              {a.peserta.map(p => (
+                <span key={p} style={{ background:"#f1f5f9", color:"#475569", padding:"4px 10px", borderRadius:99, fontSize:12, fontWeight:500 }}>{p}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* Resume */}
+          <div style={{ marginBottom:20, background:"#f0fdf4", border:"1px solid #bbf7d0", borderRadius:10, padding:16 }}>
+            <div style={{ fontSize:12, fontWeight:700, color:"#15803d", marginBottom:6 }}>📝 Resume Kegiatan</div>
+            <div style={{ fontSize:13, color:"#166534", lineHeight:1.7 }}>{a.resume}</div>
+          </div>
+
+          {/* Dokumen */}
+          <div>
+            <div style={{ fontSize:12, fontWeight:700, color:"#374151", marginBottom:8 }}>📎 Dokumen Terlampir</div>
+            {a.dokumen.length > 0
+              ? a.dokumen.map(d => (
+                <div key={d} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 12px", background:"#f8fafc", borderRadius:8, marginBottom:4, fontSize:13, color:"#1d4ed8", fontWeight:500, border:"1px solid #e5e7eb" }}>
+                  <span>{FILE_ICONS[d.split(".").pop()] || "📄"}</span> {d}
+                </div>
+              ))
+              : <div style={{ fontSize:12, color:"#94a3b8", fontStyle:"italic" }}>Belum ada dokumen. Gunakan tombol "Lampir OneDrive" di atas.</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      {showOneDrive && (
+        <OneDriveModal
+          onSelect={(files) => onUpdateDokumen(a.id, [...a.dokumen, ...files.filter(f => !a.dokumen.includes(f))])}
+          onClose={() => setShowOneDrive(false)}
+        />
+      )}
+
+      {/* Delete confirmation */}
+      {confirmDelete && (
+        <div onClick={() => setConfirmDelete(false)} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:200, padding:20 }}>
+          <div onClick={e => e.stopPropagation()} style={{ background:"white", borderRadius:16, width:"100%", maxWidth:400, padding:"28px 28px 24px", boxShadow:"0 24px 60px rgba(0,0,0,0.35)", textAlign:"center" }}>
+            <div style={{ fontSize:44, marginBottom:12 }}>🗑️</div>
+            <div style={{ fontSize:17, fontWeight:800, color:"#0f172a", marginBottom:8 }}>Hapus Agenda?</div>
+            <div style={{ fontSize:13, color:"#64748b", lineHeight:1.6, marginBottom:24 }}>
+              <strong style={{ color:"#0f172a" }}>"{a.judul}"</strong><br/>
+              Tindakan ini tidak dapat dibatalkan.
+            </div>
+            <div style={{ display:"flex", gap:10 }}>
+              <button onClick={() => setConfirmDelete(false)}
+                style={{ flex:1, padding:"11px", background:"#f8fafc", color:"#374151", border:"1px solid #e5e7eb", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                Batal
+              </button>
+              <button onClick={() => { onDelete(a.id); setConfirmDelete(false); onClose(); }}
+                style={{ flex:1, padding:"11px", background:"#ef4444", color:"white", border:"none", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                Ya, Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Edit Activity Modal ── */
+function EditModal({ activity, onClose, onSave }) {
+  const init = {
+    ...activity,
+    peserta: Array.isArray(activity.peserta) ? activity.peserta.join(", ") : activity.peserta,
+  };
+  const [form, setForm] = useState(init);
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const [showOneDrive, setShowOneDrive] = useState(false);
+
+  const inputStyle = { width:"100%", padding:"9px 12px", border:"1px solid #e5e7eb", borderRadius:8, fontSize:13, fontFamily:"inherit", outline:"none", boxSizing:"border-box", color:"#0f172a", background:"white" };
+  const labelStyle = { fontSize:12, fontWeight:700, color:"#374151", marginBottom:4, display:"block" };
+
+  const handleSave = () => {
+    if (!form.judul || !form.tanggal) return alert("Judul dan tanggal wajib diisi.");
+    onSave({
+      ...form,
+      peserta: typeof form.peserta === "string"
+        ? form.peserta.split(",").map(s => s.trim()).filter(Boolean)
+        : form.peserta,
+    });
+    onClose();
+  };
+
+  const statusColor = { upcoming:"#059669", done:"#475569", ongoing:"#d97706" };
+
+  return (
+    <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.55)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:150, padding:20 }}>
+      <div onClick={e => e.stopPropagation()}
+        style={{ background:"white", borderRadius:16, width:"100%", maxWidth:560, maxHeight:"92vh", overflow:"auto", boxShadow:"0 20px 60px rgba(0,0,0,0.3)" }}>
+
+        {/* Header */}
+        <div style={{ padding:"20px 24px", borderBottom:"1px solid #f1f5f9", display:"flex", justifyContent:"space-between", alignItems:"center", background:"#fffbeb" }}>
+          <div>
+            <div style={{ fontSize:16, fontWeight:800, color:"#0f172a" }}>✏️ Edit Agenda</div>
+            <div style={{ fontSize:12, color:"#92400e" }}>Perubahan langsung tersimpan</div>
+          </div>
+          <button onClick={onClose} style={{ background:"none", border:"none", cursor:"pointer", fontSize:20, color:"#64748b" }}>✕</button>
+        </div>
+
+        <div style={{ padding:"20px 24px", display:"flex", flexDirection:"column", gap:14 }}>
+          <div>
+            <label style={labelStyle}>Judul Kegiatan *</label>
+            <input style={inputStyle} value={form.judul} onChange={e => set("judul", e.target.value)} />
+          </div>
+
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
+            <div>
+              <label style={labelStyle}>Bidang *</label>
+              <select style={inputStyle} value={form.bidang} onChange={e => set("bidang", e.target.value)}>
+                {Object.entries(BIDANG).map(([k,b]) => <option key={k} value={k}>{b.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Kategori *</label>
+              <select style={inputStyle} value={form.kategori} onChange={e => set("kategori", e.target.value)}>
+                {KATEGORI.map(k => <option key={k}>{k}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12 }}>
+            <div>
+              <label style={labelStyle}>Tanggal *</label>
+              <input type="date" style={inputStyle} value={form.tanggal} onChange={e => set("tanggal", e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>Waktu</label>
+              <input type="time" style={inputStyle} value={form.waktu} onChange={e => set("waktu", e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>Durasi (menit)</label>
+              <input type="number" style={inputStyle} value={form.durasi} onChange={e => set("durasi", e.target.value)} />
+            </div>
+          </div>
+
+          <div>
+            <label style={labelStyle}>Lokasi</label>
+            <input style={inputStyle} value={form.lokasi} onChange={e => set("lokasi", e.target.value)} />
+          </div>
+
+          <div>
+            <label style={labelStyle}>Peserta (pisah dengan koma)</label>
+            <input style={inputStyle} value={form.peserta} onChange={e => set("peserta", e.target.value)} />
+          </div>
+
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
+            <div>
+              <label style={labelStyle}>PIC / Penanggung Jawab</label>
+              <input style={inputStyle} placeholder="Nama PIC..." value={form.pic || ""} onChange={e => set("pic", e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>Keterangan</label>
+              <input style={inputStyle} placeholder="Catatan tambahan..." value={form.keterangan || ""} onChange={e => set("keterangan", e.target.value)} />
+            </div>
+          </div>
+
+          <div>
+            <label style={labelStyle}>Status</label>
+            <div style={{ display:"flex", gap:8 }}>
+              {["upcoming","ongoing","done"].map(s => (
+                <button key={s} onClick={() => set("status", s)}
+                  style={{ flex:1, padding:"8px", borderRadius:8, border:`2px solid ${form.status===s ? statusColor[s] : "#e5e7eb"}`, background:form.status===s ? `${statusColor[s]}15` : "white", color:form.status===s ? statusColor[s] : "#94a3b8", fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                  {{ upcoming:"📅 Mendatang", ongoing:"🔄 Berlangsung", done:"✅ Selesai" }[s]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label style={labelStyle}>Resume Kegiatan</label>
+            <textarea style={{ ...inputStyle, minHeight:100, resize:"vertical" }} value={form.resume} onChange={e => set("resume", e.target.value)} />
+          </div>
+
+          {/* Dokumen */}
+          <div>
+            <label style={labelStyle}>Dokumen Terlampir</label>
+            <div style={{ display:"flex", gap:8, marginBottom:8 }}>
+              <button onClick={() => setShowOneDrive(true)}
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 12px", background:"white", color:"#0078d4", border:"1px solid #93c5fd", borderRadius:8, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                ☁️ Tambah dari OneDrive
+              </button>
+            </div>
+            {form.dokumen.length > 0 && (
+              <div style={{ display:"flex", flexWrap:"wrap", gap:4 }}>
+                {form.dokumen.map(d => (
+                  <div key={d} style={{ display:"flex", alignItems:"center", gap:4, background:"#eff6ff", color:"#1d4ed8", padding:"3px 10px", borderRadius:99, fontSize:11, fontWeight:600, border:"1px solid #bfdbfe" }}>
+                    📎 {d}
+                    <button onClick={() => set("dokumen", form.dokumen.filter(f => f !== d))}
+                      style={{ background:"none", border:"none", cursor:"pointer", color:"#93c5fd", fontSize:12, padding:0, lineHeight:1 }}>✕</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Footer buttons */}
+          <div style={{ display:"flex", gap:10, marginTop:4, paddingTop:4, borderTop:"1px solid #f1f5f9" }}>
+            <button onClick={onClose}
+              style={{ flex:1, padding:"11px", background:"#f8fafc", color:"#374151", border:"1px solid #e5e7eb", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+              Batal
+            </button>
+            <button onClick={handleSave}
+              style={{ flex:2, padding:"11px", background:"#f59e0b", color:"white", border:"none", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+              💾 Simpan Perubahan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {showOneDrive && (
+        <OneDriveModal
+          onSelect={(files) => set("dokumen", [...form.dokumen, ...files.filter(f => !form.dokumen.includes(f))])}
+          onClose={() => setShowOneDrive(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ── Add Activity Modal (step 1 → 2 → 3·success+gcal) ── */
+function AddModal({ onClose, onAdd, generateResume, userBidang }) {
+  const defaultBidang = userBidang && !isAdmin(userBidang) ? userBidang : "kpu";
+  const [form,          setForm]          = useState({ judul:"", bidang:defaultBidang, tanggal:"", waktu:"09:00", durasi:60, lokasi:"", peserta:"", pic:"", keterangan:"", kategori:"Rapat Internal", kategoriCustom:"", status:"upcoming", resume:"", dokumen:[] });
+  const [genLoading,    setGenLoading]    = useState(false);
+  const [step,          setStep]          = useState(1);
+  const [savedActivity, setSavedActivity] = useState(null);
+  const [showOneDrive,  setShowOneDrive]  = useState(false);
+
+  const isNonAdmin = userBidang && !isAdmin(userBidang);
+  const [errors, setErrors] = useState({});
+  const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setErrors(e => ({ ...e, [k]: "" })); };
+  const effectiveKategori = form.kategori === "Lainnya" ? (form.kategoriCustom || "Lainnya") : form.kategori;
+
+  const todayStr = () => new Date().toISOString().split("T")[0];
+
+  const validateStep1 = () => {
+    const errs = {};
+    if (!form.judul.trim())    errs.judul    = "Mohon isi Judul Kegiatan";
+    if (!form.kategori.trim()) errs.kategori = "Mohon isi Kategori";
+    if (!form.tanggal)         errs.tanggal  = "Mohon isi Tanggal";
+    else if (form.tanggal < todayStr()) errs.tanggal = "Maaf, Tanggal tidak valid (tidak boleh sebelum hari ini)";
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleGenerate = async () => {
+    if (!validateStep1()) return;
+    setGenLoading(true);
+    const resume = await generateResume(form.judul, form.bidang, effectiveKategori, form.peserta);
+    set("resume", resume);
+    setGenLoading(false);
+    setStep(2);
+  };
+
+  const handleSave = () => {
+    const activity = {
+      ...form,
+      id:       Date.now(),
+      kategori: effectiveKategori,
+      peserta:  form.peserta.split(",").map(s => s.trim()).filter(Boolean),
+    };
+    setSavedActivity(activity);
+    onAdd(activity);
+    setStep(3);
+  };
+
+  const inputStyle = (field) => { const hasErr = field && errors[field]; return { width:"100%", padding:"9px 12px", border: hasErr ? "1.5px solid #ef4444" : "1px solid #e5e7eb", borderRadius:8, fontSize:13, fontFamily:"inherit", outline:"none", boxSizing:"border-box", color:"#0f172a", background: hasErr ? "#fff5f5" : "white" }; };
+  const labelStyle = { fontSize:12, fontWeight:700, color:"#374151", marginBottom:4, display:"block" };
+  function errMsg(field) {
+    if (!errors[field]) return null;
+    return (
+      <div style={{ display:"flex", alignItems:"center", gap:5, marginTop:5, padding:"6px 10px", background:"#fee2e2", border:"1px solid #fecaca", borderRadius:6, fontSize:11, color:"#b91c1c", fontWeight:600 }}>
+        ⚠️ {errors[field]}
+      </div>
+    );
+  }
+
+  return (
+    <div onClick={step === 3 ? undefined : onClose}
+      style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:100, padding:20 }}>
+      <div onClick={e => e.stopPropagation()}
+        style={{ background:"white", borderRadius:16, width:"100%", maxWidth:540, maxHeight:"92vh", overflow:"auto", boxShadow:"0 20px 60px rgba(0,0,0,0.3)" }}>
+
+        {/* Header */}
+        <div style={{ padding:"20px 24px", borderBottom:"1px solid #f1f5f9", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+          <div>
+            <div style={{ fontSize:16, fontWeight:800, color:"#0f172a" }}>
+              {step === 3 ? "✅ Agenda Tersimpan" : "+ Tambah Agenda Baru"}
+            </div>
+            <div style={{ fontSize:12, color:"#64748b" }}>
+              {step < 3 ? `Langkah ${step} dari 2` : "Tindak lanjut agenda"}
+            </div>
+          </div>
+          {step !== 3 && <button onClick={onClose} style={{ background:"none", border:"none", cursor:"pointer", fontSize:20, color:"#64748b" }}>✕</button>}
+        </div>
+
+        <div style={{ padding:"20px 24px" }}>
+
+          {/* ── Step 1 ── */}
+          {step === 1 && (
+            <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
+              <div>
+                <label style={labelStyle}>Judul Kegiatan *</label>
+                <input style={inputStyle("judul")} placeholder="Contoh: Rapat Koordinasi Pemeriksaan BUMN..." value={form.judul} onChange={e => set("judul", e.target.value)} />
+                {errMsg("judul")}
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
+                <div>
+                  <label style={labelStyle}>Bidang *</label>
+                  {isNonAdmin ? (
+                    <div style={{ ...inputStyle(""), background:"#f8fafc", color:"#64748b", display:"flex", alignItems:"center", gap:8 }}>
+                      <span style={{ background:BIDANG[form.bidang]?.bg, color:BIDANG[form.bidang]?.color, fontSize:10, fontWeight:800, padding:"2px 7px", borderRadius:99 }}>{BIDANG[form.bidang]?.short}</span>
+                      {BIDANG[form.bidang]?.label}
+                    </div>
+                  ) : (
+                    <select style={inputStyle("")} value={form.bidang} onChange={e => set("bidang", e.target.value)}>
+                      {Object.entries(BIDANG).map(([k,b]) => <option key={k} value={k}>{b.label}</option>)}
+                    </select>
+                  )}
+                </div>
+                <div>
+                  <label style={labelStyle}>Kategori *</label>
+                  <select style={inputStyle("kategori")} value={form.kategori} onChange={e => set("kategori", e.target.value)}>
+                    {KATEGORI.map(k => <option key={k}>{k}</option>)}
+                  </select>
+                  {form.kategori === "Lainnya" && (
+                    <input style={{ ...inputStyle("kategoriCustom"), marginTop:6 }} placeholder="Ketik kategori lainnya..." value={form.kategoriCustom} onChange={e => set("kategoriCustom", e.target.value)} />
+                  )}
+                  {errMsg("kategori")}
+                </div>
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12 }}>
+                <div>
+                  <label style={labelStyle}>Tanggal *</label>
+                  <input type="date" style={inputStyle("tanggal")} value={form.tanggal} onChange={e => set("tanggal", e.target.value)} />
+                {errMsg("tanggal")}
+                </div>
+                <div>
+                  <label style={labelStyle}>Waktu</label>
+                  <input type="time" style={inputStyle("")} value={form.waktu} onChange={e => set("waktu", e.target.value)} />
+                </div>
+                <div>
+                  <label style={labelStyle}>Durasi (menit)</label>
+                  <input type="number" style={inputStyle("")} value={form.durasi} onChange={e => set("durasi", e.target.value)} />
+                </div>
+              </div>
+              <div>
+                <label style={labelStyle}>Lokasi</label>
+                <input style={inputStyle("")} placeholder="Ruang rapat / Zoom / Hotel..." value={form.lokasi} onChange={e => set("lokasi", e.target.value)} />
+              </div>
+              <div>
+                <label style={labelStyle}>Peserta (pisah dengan koma)</label>
+                <input style={inputStyle("")} placeholder="Kepala Staf Ahli, Tim Audit, Kemenkeu..." value={form.peserta} onChange={e => set("peserta", e.target.value)} />
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
+                <div>
+                  <label style={labelStyle}>PIC / Penanggung Jawab</label>
+                  <input style={inputStyle("")} placeholder="Nama PIC kegiatan..." value={form.pic} onChange={e => set("pic", e.target.value)} />
+                </div>
+                <div>
+                  <label style={labelStyle}>Keterangan</label>
+                  <input style={inputStyle("")} placeholder="Catatan tambahan..." value={form.keterangan} onChange={e => set("keterangan", e.target.value)} />
+                </div>
+              </div>
+
+              {/* FEATURE 5 · Attach from OneDrive in step 1 */}
+              <div>
+                <label style={labelStyle}>Dokumen Terlampir</label>
+                <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
+                  <button onClick={() => setShowOneDrive(true)}
+                    style={{ display:"flex", alignItems:"center", gap:6, padding:"8px 14px", background:"white", color:"#0078d4", border:"1px solid #93c5fd", borderRadius:8, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                    ☁️ Lampirkan dari OneDrive
+                  </button>
+                  {form.dokumen.length > 0 && (
+                    <span style={{ fontSize:11, color:"#64748b" }}>{form.dokumen.length} file dipilih</span>
+                  )}
+                </div>
+                {form.dokumen.length > 0 && (
+                  <div style={{ marginTop:8, display:"flex", flexWrap:"wrap", gap:4 }}>
+                    {form.dokumen.map(d => (
+                      <div key={d} style={{ display:"flex", alignItems:"center", gap:4, background:"#eff6ff", color:"#1d4ed8", padding:"3px 10px", borderRadius:99, fontSize:11, fontWeight:600, border:"1px solid #bfdbfe" }}>
+                        📎 {d}
+                        <button onClick={() => set("dokumen", form.dokumen.filter(f => f !== d))}
+                          style={{ background:"none", border:"none", cursor:"pointer", color:"#93c5fd", fontSize:12, padding:0, lineHeight:1 }}>✕</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button onClick={handleGenerate} disabled={genLoading}
+                style={{ marginTop:4, padding:"12px", background:genLoading?"#e5e7eb":"#0f2044", color:genLoading?"#94a3b8":"white", border:"none", borderRadius:10, fontSize:14, fontWeight:700, cursor:genLoading?"not-allowed":"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                {genLoading ? "🤖 AI sedang menulis resume..." : "🤖 Generate Resume dengan AI →"}
+              </button>
+            </div>
+          )}
+
+          {/* ── Step 2 ── */}
+          {step === 2 && (
+            <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
+              <div style={{ background:"#eff6ff", border:"1px solid #bfdbfe", borderRadius:10, padding:14 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:"#1d4ed8", marginBottom:4 }}>✨ Resume dibuat oleh AI</div>
+                <div style={{ fontSize:13, color:"#1e40af", lineHeight:1.6 }}>{form.resume}</div>
+              </div>
+              <div>
+                <label style={labelStyle}>Edit Resume (jika perlu)</label>
+                <textarea style={{ ...inputStyle(""), minHeight:120, resize:"vertical" }} value={form.resume} onChange={e => set("resume", e.target.value)} />
+              </div>
+              <div style={{ display:"flex", gap:10, marginTop:4 }}>
+                <button onClick={() => setStep(1)}
+                  style={{ flex:1, padding:"11px", background:"#f8fafc", color:"#374151", border:"1px solid #e5e7eb", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer" }}>
+                  ← Kembali
+                </button>
+                <button onClick={handleSave}
+                  style={{ flex:2, padding:"11px", background:"#059669", color:"white", border:"none", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer" }}>
+                  ✓ Simpan Agenda
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ── Step 3 · FEATURE 1 & 3 — GCal + WA post-save ── */}
+          {step === 3 && savedActivity && (
+            <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+              <div style={{ textAlign:"center", padding:"16px 0 20px" }}>
+                <div style={{ fontSize:52, marginBottom:12 }}>🎉</div>
+                <div style={{ fontSize:18, fontWeight:800, color:"#0f172a" }}>Agenda Berhasil Ditambahkan!</div>
+                <div style={{ fontSize:13, color:"#64748b", marginTop:4, maxWidth:360, margin:"8px auto 0" }}>{savedActivity.judul}</div>
+              </div>
+
+              <div style={{ fontSize:12, fontWeight:700, color:"#374151", marginBottom:4 }}>Tindak lanjut sekarang:</div>
+
+              {/* FEATURE 1 · Calendar export: Google + Outlook */}
+              <a href={generateGCalLink(savedActivity)} target="_blank" rel="noreferrer"
+                style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 16px", background:"#eff6ff", color:"#1d4ed8", border:"2px solid #bfdbfe", borderRadius:12, fontSize:13, fontWeight:700, textDecoration:"none" }}>
+                <span style={{ fontSize:24 }}>📅</span>
+                <div>
+                  <div>Tambahkan ke Google Calendar</div>
+                  <div style={{ fontSize:11, fontWeight:500, color:"#60a5fa", marginTop:1 }}>Klik untuk membuka Google Calendar</div>
+                </div>
+                <span style={{ marginLeft:"auto", fontSize:16 }}>→</span>
+              </a>
+              <a href={generateOutlookLink(savedActivity)} target="_blank" rel="noreferrer"
+                style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 16px", background:"#f0f4ff", color:"#3730a3", border:"2px solid #c7d2fe", borderRadius:12, fontSize:13, fontWeight:700, textDecoration:"none" }}>
+                <span style={{ fontSize:24 }}>📆</span>
+                <div>
+                  <div>Tambahkan ke Outlook Calendar</div>
+                  <div style={{ fontSize:11, fontWeight:500, color:"#818cf8", marginTop:1 }}>Klik untuk membuka Outlook</div>
+                </div>
+                <span style={{ marginLeft:"auto", fontSize:16 }}>→</span>
+              </a>
+
+              {/* FEATURE 3 · WA notification */}
+              <a href={generateWALink(savedActivity)} target="_blank" rel="noreferrer"
+                style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 16px", background:"#dcfce7", color:"#166534", border:"2px solid #bbf7d0", borderRadius:12, fontSize:13, fontWeight:700, textDecoration:"none" }}>
+                <span style={{ fontSize:24 }}>💬</span>
+                <div>
+                  <div>Kirim Notifikasi WhatsApp</div>
+                  <div style={{ fontSize:11, fontWeight:500, color:"#4ade80", marginTop:1 }}>Bagikan agenda ke peserta via WA</div>
+                </div>
+                <span style={{ marginLeft:"auto", fontSize:16 }}>→</span>
+              </a>
+
+              <button onClick={onClose}
+                style={{ width:"100%", marginTop:4, padding:"12px", background:"#0f2044", color:"white", border:"none", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer" }}>
+                Selesai
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {showOneDrive && (
+        <OneDriveModal
+          onSelect={(files) => set("dokumen", [...form.dokumen, ...files.filter(f => !form.dokumen.includes(f))])}
+          onClose={() => setShowOneDrive(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ── Upcoming / Done Views ── */
+function UpcomingView({ activities, setSelectedActivity, onToggleDone }) {
+  const td       = today();
+  const upcoming = activities.filter(a => a.tanggal >= td && a.status !== "done").sort((a,b) => a.tanggal.localeCompare(b.tanggal));
+  return (
+    <div>
+      <h2 style={{ fontSize:20, fontWeight:800, color:"#0f172a", marginBottom:20 }}>📅 Agenda Mendatang</h2>
+      <div style={{ background:"white", border:"1px solid #e5e7eb", borderRadius:12 }}>
+        {upcoming.map(a => <div key={a.id} style={{ borderBottom:"1px solid #f8fafc" }}><ActivityRow activity={a} onClick={() => setSelectedActivity(a)} onToggleDone={onToggleDone} /></div>)}
+        {upcoming.length === 0 && <div style={{ padding:40, textAlign:"center", color:"#94a3b8" }}>Tidak ada agenda mendatang</div>}
+      </div>
+    </div>
+  );
+}
+
+
+/* ── Reminder Panel (WA H-1 + Browser Notification) ── */
+function ReminderPanel({ activities, onClose, onSelect }) {
+  const [notifStatus, setNotifStatus] = useState(
+    typeof Notification !== "undefined" ? Notification.permission : "unsupported"
+  );
+  const [reminded,    setReminded]    = useState(new Set());
+  const [toast,       setToast]       = useState(null);
+  const intervalRef = useRef(null);
+
+  /* tomorrow's date string */
+  const tomorrow = (() => {
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    return d.toISOString().split("T")[0];
+  })();
+  const in3Days = (() => { const d = new Date(); d.setDate(d.getDate() + 3); return d.toISOString().split("T")[0]; })();
+  const in7Days = (() => { const d = new Date(); d.setDate(d.getDate() + 7); return d.toISOString().split("T")[0]; })();
+  const todayStr = today();
+
+  const h1Agenda  = activities.filter(a => a.tanggal === tomorrow && a.status !== "done");
+  const h3Agenda  = activities.filter(a => a.tanggal > tomorrow && a.tanggal <= in3Days && a.status !== "done");
+  const h7Agenda  = activities.filter(a => a.tanggal > in3Days   && a.tanggal <= in7Days  && a.status !== "done");
+  const todayList = activities.filter(a => a.tanggal === todayStr  && a.status !== "done");
+
+  /* request browser notification permission */
+  const requestNotif = async () => {
+    if (typeof Notification === "undefined") return;
+    const result = await Notification.requestPermission();
+    setNotifStatus(result);
+    if (result === "granted") {
+      showToast("✅ Notifikasi browser diaktifkan!");
+      startAutoCheck();
+    }
+  };
+
+  /* show in-app toast */
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  /* fire browser notification */
+  const fireBrowserNotif = (a) => {
+    if (Notification.permission !== "granted") return;
+    const n = new Notification(`📋 Reminder Agenda BPK RI`, {
+      body:  `${a.judul}\n📅 ${a.tanggal} · ${a.waktu} WIB\n📍 ${a.lokasi}`,
+      icon:  "https://www.bpk.go.id/favicon.ico",
+      tag:   `agenda-${a.id}`,
+    });
+    n.onclick = () => { onSelect(a); onClose(); window.focus(); };
+  };
+
+  /* auto-check: fire notif for H-1 agenda not yet reminded */
+  const startAutoCheck = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(() => {
+      h1Agenda.forEach(a => {
+        if (!reminded.has(a.id)) {
+          fireBrowserNotif(a);
+          setReminded(prev => new Set([...prev, a.id]));
+        }
+      });
+    }, 60000); // check every 60s
+  };
+
+  useEffect(() => {
+    if (notifStatus === "granted") startAutoCheck();
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  }, [notifStatus, h1Agenda.length]);
+
+  /* send all H-1 via WA */
+  const sendAllWA = () => {
+    if (h1Agenda.length === 0) return;
+    h1Agenda.forEach((a, i) => {
+      setTimeout(() => window.open(generateWALink(a), "_blank"), i * 400);
+    });
+    showToast(`💬 Membuka ${h1Agenda.length} link WA...`);
+  };
+
+  /* fire all browser notif manually */
+  const testAllNotif = () => {
+    if (notifStatus !== "granted") { requestNotif(); return; }
+    h1Agenda.forEach((a, i) => setTimeout(() => fireBrowserNotif(a), i * 600));
+    showToast(`🔔 ${h1Agenda.length} notifikasi dikirim!`);
+  };
+
+  const sectionTitle = (label) => (
+    <div style={{ fontSize:10, fontWeight:700, color:"#94a3b8", letterSpacing:"0.08em", padding:"14px 0 6px" }}>{label}</div>
+  );
+
+  const AgendaCard = ({ a, showDate }) => {
+    const b = BIDANG[a.bidang];
+    return (
+      <div style={{ display:"flex", alignItems:"flex-start", gap:10, padding:"10px 12px", background:"#f8fafc", borderRadius:10, marginBottom:6, border:"1px solid #f1f5f9" }}>
+        <div style={{ minWidth:36, textAlign:"center" }}>
+          <div style={{ fontSize:11, fontWeight:800, color:b?.color || "#64748b", background:b?.bg || "#f1f5f9", borderRadius:6, padding:"3px 6px" }}>{b?.short}</div>
+          <div style={{ fontSize:10, color:"#94a3b8", marginTop:3 }}>{a.waktu}</div>
+        </div>
+        <div style={{ flex:1, overflow:"hidden" }}>
+          <div style={{ fontSize:13, fontWeight:700, color:"#0f172a", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{a.judul}</div>
+          <div style={{ fontSize:11, color:"#64748b", marginTop:1 }}>📍 {a.lokasi}</div>
+          {showDate && <div style={{ fontSize:11, color:"#d97706", fontWeight:600, marginTop:1 }}>📅 {fmt(a.tanggal)}</div>}
+        </div>
+        <div style={{ display:"flex", gap:5, flexShrink:0, flexDirection:"column" }}>
+          <a href={generateWALink(a)} target="_blank" rel="noreferrer"
+            style={{ display:"flex", alignItems:"center", gap:4, padding:"4px 8px", background:"#dcfce7", color:"#166534", border:"1px solid #bbf7d0", borderRadius:6, fontSize:11, fontWeight:700, textDecoration:"none" }}>
+            💬 WA
+          </a>
+          <button onClick={() => { onSelect(a); onClose(); }}
+            style={{ padding:"4px 8px", background:"white", color:"#374151", border:"1px solid #e5e7eb", borderRadius:6, fontSize:11, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
+            Detail
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", display:"flex", justifyContent:"flex-end", zIndex:100 }}>
+      <div onClick={e => e.stopPropagation()}
+        style={{ width:380, background:"white", height:"100%", display:"flex", flexDirection:"column", boxShadow:"-8px 0 40px rgba(0,0,0,0.15)", overflowY:"auto" }}>
+
+        {/* Header */}
+        <div style={{ padding:"16px 20px", background:"#0f2044", display:"flex", alignItems:"center", gap:10 }}>
+          <div style={{ flex:1 }}>
+            <div style={{ fontSize:15, fontWeight:800, color:"white" }}>🔔 Reminder Agenda</div>
+            <div style={{ fontSize:11, color:"#94a3b8" }}>Pengingat H-1 · WhatsApp & Browser</div>
+          </div>
+          <button onClick={onClose} style={{ background:"rgba(255,255,255,0.1)", border:"none", color:"white", width:28, height:28, borderRadius:8, cursor:"pointer", fontSize:14 }}>✕</button>
+        </div>
+
+        <div style={{ padding:"0 16px 24px", flex:1 }}>
+
+          {/* Browser Notification toggle */}
+          <div style={{ margin:"14px 0 4px", background: notifStatus==="granted" ? "#f0fdf4" : "#fffbeb", border:`1px solid ${notifStatus==="granted" ? "#bbf7d0" : "#fde68a"}`, borderRadius:10, padding:"12px 14px" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+              <span style={{ fontSize:22 }}>{notifStatus==="granted" ? "✅" : "🔔"}</span>
+              <div style={{ flex:1 }}>
+                <div style={{ fontSize:13, fontWeight:700, color:"#0f172a" }}>Notifikasi Browser</div>
+                <div style={{ fontSize:11, color:"#64748b" }}>
+                  {notifStatus === "granted"   && "Aktif — notifikasi akan muncul otomatis"}
+                  {notifStatus === "denied"    && "Diblokir — izinkan di pengaturan browser"}
+                  {notifStatus === "default"   && "Belum diaktifkan"}
+                  {notifStatus === "unsupported" && "Browser tidak mendukung"}
+                </div>
+              </div>
+              {notifStatus !== "granted" && notifStatus !== "denied" && notifStatus !== "unsupported" && (
+                <button onClick={requestNotif}
+                  style={{ padding:"6px 12px", background:"#f59e0b", color:"white", border:"none", borderRadius:7, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit", flexShrink:0 }}>
+                  Aktifkan
+                </button>
+              )}
+              {notifStatus === "granted" && h1Agenda.length > 0 && (
+                <button onClick={testAllNotif}
+                  style={{ padding:"6px 10px", background:"#059669", color:"white", border:"none", borderRadius:7, fontSize:11, fontWeight:700, cursor:"pointer", fontFamily:"inherit", flexShrink:0 }}>
+                  Test 🔔
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* H-1 Agenda */}
+          {sectionTitle(`📅 BESOK — H-1 (${fmt(tomorrow)})`)}
+          {h1Agenda.length === 0 ? (
+            <div style={{ padding:"12px 0", textAlign:"center", color:"#94a3b8", fontSize:13 }}>
+              Tidak ada agenda untuk besok
+            </div>
+          ) : (
+            <>
+              <button onClick={sendAllWA}
+                style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"10px", background:"#059669", color:"white", border:"none", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit", marginBottom:10 }}>
+                💬 Kirim Semua ke WhatsApp ({h1Agenda.length} agenda)
+              </button>
+              {h1Agenda.map(a => <AgendaCard key={a.id} a={a} showDate={false} />)}
+            </>
+          )}
+
+          {/* Today's Agenda */}
+          {sectionTitle(`🎯 HARI INI`)}
+          {todayList.length === 0
+            ? <div style={{ padding:"10px 0", textAlign:"center", color:"#94a3b8", fontSize:13 }}>Tidak ada agenda hari ini</div>
+            : <>
+                <a href={generateWAHarian(todayList)} target="_blank" rel="noreferrer"
+                  style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6, padding:"9px", background:"#dcfce7", color:"#166534", border:"1px solid #bbf7d0", borderRadius:9, fontSize:12, fontWeight:700, textDecoration:"none", marginBottom:8 }}>
+                  💬 Kirim Rekap Hari Ini ke WhatsApp
+                </a>
+                {todayList.map(a => <AgendaCard key={a.id} a={a} showDate={false} />)}
+              </>
+          }
+
+          {/* H-3 */}
+          {sectionTitle(`📆 H-3 — 3 HARI KE DEPAN`)}
+          {h3Agenda.length === 0
+            ? <div style={{ padding:"10px 0", textAlign:"center", color:"#94a3b8", fontSize:13 }}>Tidak ada agenda dalam 3 hari ke depan</div>
+            : h3Agenda.map(a => <AgendaCard key={a.id} a={a} showDate={true} />)
+          }
+
+          {/* H-7 */}
+          {sectionTitle(`🗓️ H-7 — 7 HARI KE DEPAN`)}
+          {h7Agenda.length === 0
+            ? <div style={{ padding:"10px 0", textAlign:"center", color:"#94a3b8", fontSize:13 }}>Tidak ada agenda dalam 7 hari ke depan</div>
+            : h7Agenda.map(a => <AgendaCard key={a.id} a={a} showDate={true} />)
+          }
+        </div>
+      </div>
+
+      {/* Toast */}
+      {toast && (
+        <div style={{ position:"fixed", bottom:24, left:"50%", transform:"translateX(-50%)", background:"#0f172a", color:"white", padding:"10px 20px", borderRadius:99, fontSize:13, fontWeight:700, zIndex:300, whiteSpace:"nowrap", boxShadow:"0 4px 20px rgba(0,0,0,0.3)" }}>
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Search Global ── */
+function SearchBar({ activities, onSelect }) {
+  const [query,  setQuery]  = useState("");
+  const [open,   setOpen]   = useState(false);
+  const [active, setActive] = useState(-1);
+  const inputRef = useRef(null);
+  const boxRef   = useRef(null);
+
+  // close on outside click
+  useEffect(() => {
+    const handler = (e) => {
+      if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const q = query.trim().toLowerCase();
+  const results = q.length < 2 ? [] : activities.filter(a => {
+    const pesertaStr = Array.isArray(a.peserta) ? a.peserta.join(" ") : (a.peserta || "");
+    return (
+      a.judul.toLowerCase().includes(q)     ||
+      a.lokasi?.toLowerCase().includes(q)   ||
+      a.kategori?.toLowerCase().includes(q) ||
+      a.resume?.toLowerCase().includes(q)   ||
+      pesertaStr.toLowerCase().includes(q)  ||
+      BIDANG[a.bidang]?.label.toLowerCase().includes(q)
+    );
+  }).slice(0, 8);
+
+  const highlight = (text, q) => {
+    if (!q || !text) return text;
+    const idx = text.toLowerCase().indexOf(q);
+    if (idx === -1) return text;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <mark style={{ background:"#fef08a", color:"#713f12", borderRadius:2, padding:"0 1px" }}>
+          {text.slice(idx, idx + q.length)}
+        </mark>
+        {text.slice(idx + q.length)}
+      </>
+    );
+  };
+
+  const pick = (a) => {
+    onSelect(a);
+    setQuery("");
+    setOpen(false);
+    setActive(-1);
+  };
+
+  const onKey = (e) => {
+    if (!open || results.length === 0) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(v => Math.min(v + 1, results.length - 1)); }
+    if (e.key === "ArrowUp")   { e.preventDefault(); setActive(v => Math.max(v - 1, 0)); }
+    if (e.key === "Enter" && active >= 0) pick(results[active]);
+    if (e.key === "Escape")    { setOpen(false); setQuery(""); }
+  };
+
+  // match reason label
+  const matchReason = (a) => {
+    const pesertaStr = Array.isArray(a.peserta) ? a.peserta.join(" ") : "";
+    if (a.judul.toLowerCase().includes(q))           return null; // judul is already shown
+    if (pesertaStr.toLowerCase().includes(q))         return `👥 ${a.peserta.find(p => p.toLowerCase().includes(q))}`;
+    if (a.lokasi?.toLowerCase().includes(q))          return `📍 ${a.lokasi}`;
+    if (a.resume?.toLowerCase().includes(q))          return `📝 Resume`;
+    if (a.kategori?.toLowerCase().includes(q))        return `🏷️ ${a.kategori}`;
+    if (BIDANG[a.bidang]?.label.toLowerCase().includes(q)) return `📂 ${BIDANG[a.bidang]?.label}`;
+    return null;
+  };
+
+  return (
+    <div ref={boxRef} style={{ position:"relative", flex:1, maxWidth:380 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, padding:"7px 12px", background: open ? "white" : "#f1f5f9", borderRadius:10, border: open ? "1px solid #3b82f6" : "1px solid #e5e7eb", boxShadow: open ? "0 0 0 3px rgba(59,130,246,0.1)" : "none", transition:"all 0.15s" }}>
+        <span style={{ fontSize:14, color:"#94a3b8" }}>🔍</span>
+        <input
+          ref={inputRef}
+          value={query}
+          onChange={e => { setQuery(e.target.value); setOpen(true); setActive(-1); }}
+          onFocus={() => query.length >= 2 && setOpen(true)}
+          onKeyDown={onKey}
+          placeholder="Cari judul, peserta, lokasi, resume..."
+          style={{ flex:1, background:"transparent", border:"none", outline:"none", fontSize:13, fontFamily:"inherit", color:"#0f172a", minWidth:0 }}
+        />
+        {query && (
+          <button onClick={() => { setQuery(""); setOpen(false); inputRef.current?.focus(); }}
+            style={{ background:"none", border:"none", cursor:"pointer", color:"#94a3b8", fontSize:14, padding:0, lineHeight:1, flexShrink:0 }}>✕</button>
+        )}
+        {query.length >= 2 && (
+          <span style={{ fontSize:10, color:"#94a3b8", fontWeight:700, flexShrink:0, background:"#e5e7eb", padding:"2px 6px", borderRadius:99 }}>
+            {results.length}
+          </span>
+        )}
+      </div>
+
+      {/* Dropdown */}
+      {open && query.length >= 2 && (
+        <div style={{ position:"absolute", top:"calc(100% + 6px)", left:0, right:0, background:"white", border:"1px solid #e5e7eb", borderRadius:12, boxShadow:"0 8px 32px rgba(0,0,0,0.12)", zIndex:50, overflow:"hidden" }}>
+          {results.length === 0 ? (
+            <div style={{ padding:"18px 16px", textAlign:"center", color:"#94a3b8", fontSize:13 }}>
+              Tidak ada agenda yang cocok dengan "<strong>{query}</strong>"
+            </div>
+          ) : (
+            <>
+              <div style={{ padding:"8px 14px 4px", fontSize:10, color:"#94a3b8", fontWeight:700, letterSpacing:"0.06em", borderBottom:"1px solid #f8fafc" }}>
+                {results.length} HASIL DITEMUKAN
+              </div>
+              {results.map((a, i) => {
+                const b      = BIDANG[a.bidang];
+                const reason = matchReason(a);
+                return (
+                  <div key={a.id} onClick={() => pick(a)}
+                    style={{ display:"flex", alignItems:"flex-start", gap:10, padding:"10px 14px", cursor:"pointer", background: active===i ? "#f0f9ff" : "white", borderBottom:"1px solid #f8fafc" }}
+                    onMouseEnter={() => setActive(i)}
+                    onMouseLeave={() => setActive(-1)}>
+                    <div style={{ width:32, height:32, borderRadius:8, background:b?.bg || "#f1f5f9", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                      <span style={{ fontSize:10, fontWeight:800, color:b?.color || "#64748b" }}>{b?.short}</span>
+                    </div>
+                    <div style={{ flex:1, overflow:"hidden" }}>
+                      <div style={{ fontSize:13, fontWeight:600, color:"#0f172a", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                        {highlight(a.judul, q)}
+                      </div>
+                      <div style={{ display:"flex", gap:6, alignItems:"center", marginTop:2, flexWrap:"wrap" }}>
+                        <span style={{ fontSize:11, color:"#94a3b8" }}>{a.tanggal} · {a.waktu}</span>
+                        {reason && <span style={{ fontSize:11, color:"#1d4ed8", fontWeight:600, background:"#eff6ff", padding:"1px 6px", borderRadius:99 }}>{reason}</span>}
+                        <StatusBadge status={a.status} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              <div style={{ padding:"8px 14px", fontSize:11, color:"#94a3b8", background:"#f8fafc", textAlign:"center" }}>
+                ↑↓ navigasi · Enter untuk buka · Esc untuk tutup
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Calendar View (Bulan & Minggu) ── */
+function CalendarView({ activities, setSelectedActivity }) {
+  const [mode,        setMode]        = useState("month");
+  const [cursor,      setCursor]      = useState(new Date());
+  const [selectedDay, setSelectedDay] = useState(today()); // show detail for this date
+
+  const td  = today();
+  const pad = (n) => String(n).padStart(2, "0");
+  const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+  /* month/year selectors */
+  const MONTHS_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const curYear   = cursor.getFullYear();
+  const curMonth  = cursor.getMonth();
+  const yearRange = Array.from({ length: 10 }, (_, i) => curYear - 3 + i);
+
+  const setMonth = (m) => { const d = new Date(cursor); d.setMonth(Number(m)); setCursor(d); };
+  const setYear  = (y) => { const d = new Date(cursor); d.setFullYear(Number(y)); setCursor(d); };
+
+  /* week helpers */
+  const weekStart = (() => { const d = new Date(cursor); d.setDate(d.getDate() - d.getDay()); return d; })();
+  const weekEnd   = (() => { const d = new Date(weekStart); d.setDate(d.getDate() + 6); return d; })();
+  const weekLabel = `${weekStart.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} – ${weekEnd.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}`;
+
+  const prev = () => { const d = new Date(cursor); if (mode==="month") d.setMonth(d.getMonth()-1); else d.setDate(d.getDate()-7); setCursor(d); };
+  const next = () => { const d = new Date(cursor); if (mode==="month") d.setMonth(d.getMonth()+1); else d.setDate(d.getDate()+7); setCursor(d); };
+  const goToday = () => { setCursor(new Date()); setSelectedDay(today()); };
+
+  const byDate = {};
+  activities.forEach(a => { if (!byDate[a.tanggal]) byDate[a.tanggal] = []; byDate[a.tanggal].push(a); });
+
+  /* ── DAY DETAIL PANEL ── */
+  const DayDetail = () => {
+    const acts = (byDate[selectedDay] || []).sort((a, b) => a.waktu.localeCompare(b.waktu));
+    const d    = new Date(selectedDay + "T00:00:00");
+    const label = d.toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+    const isToday = selectedDay === td;
+    return (
+      <div style={{ background:"white", border:`2px solid ${isToday ? "#3b82f6" : "#e5e7eb"}`, borderRadius:12, padding:16, minWidth:260 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
+          <div style={{ fontSize:13, fontWeight:800, color: isToday ? "#1d4ed8" : "#0f172a", flex:1 }}>
+            {isToday && <span style={{ background:"#3b82f6", color:"white", fontSize:10, fontWeight:700, padding:"1px 7px", borderRadius:99, marginRight:6 }}>HARI INI</span>}
+            {label}
+          </div>
+        </div>
+        {acts.length === 0 ? (
+          <div style={{ textAlign:"center", padding:"20px 0", color:"#94a3b8", fontSize:13 }}>Tidak ada agenda</div>
+        ) : (
+          <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+            {acts.map(a => {
+              const b = BIDANG[a.bidang];
+              return (
+                <div key={a.id} onClick={() => setSelectedActivity(a)}
+                  style={{ display:"flex", gap:10, padding:"10px 12px", borderRadius:8, background:"#f8fafc", border:"1px solid #f1f5f9", cursor:"pointer" }}
+                  onMouseEnter={e => e.currentTarget.style.background="#eff6ff"}
+                  onMouseLeave={e => e.currentTarget.style.background="#f8fafc"}>
+                  <div style={{ width:3, borderRadius:99, background: b?.color || "#94a3b8", flexShrink:0 }} />
+                  <div style={{ flex:1, minWidth:0 }}>
+                    <div style={{ fontSize:12, fontWeight:700, color:"#0f172a", marginBottom:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{a.judul}</div>
+                    <div style={{ fontSize:11, color:"#64748b" }}>{a.waktu} · {a.durasi} menit · {a.lokasi}</div>
+                    {a.pic && <div style={{ fontSize:10, color:"#94a3b8", marginTop:1 }}>PIC: {a.pic}</div>}
+                  </div>
+                  <span style={{ background:b?.bg, color:b?.color, fontSize:9, fontWeight:800, padding:"2px 6px", borderRadius:99, alignSelf:"center", whiteSpace:"nowrap" }}>{b?.short}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  /* ── MONTH VIEW ── */
+  const MonthView = () => {
+    const year  = cursor.getFullYear();
+    const month = cursor.getMonth();
+    const first = new Date(year, month, 1);
+    const last  = new Date(year, month + 1, 0);
+    const startPad = first.getDay();
+    const days = [];
+    for (let i = 0; i < startPad; i++) {
+      const d = new Date(year, month, -startPad + i + 1);
+      days.push({ date: d, inMonth: false });
+    }
+    for (let i = 1; i <= last.getDate(); i++) {
+      days.push({ date: new Date(year, month, i), inMonth: true });
+    }
+    while (days.length % 7 !== 0) {
+      const d = new Date(year, month + 1, days.length - last.getDate() - startPad + 1);
+      days.push({ date: d, inMonth: false });
+    }
+
+    const DAY_NAMES = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+
+    return (
+      <div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:2, marginBottom:2 }}>
+          {DAY_NAMES.map(d => (
+            <div key={d} style={{ textAlign:"center", fontSize:11, fontWeight:700, color:"#94a3b8", padding:"6px 0", letterSpacing:"0.04em" }}>{d}</div>
+          ))}
+        </div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:2 }}>
+          {days.map(({ date, inMonth }, i) => {
+            const k          = ymd(date);
+            const isToday    = k === td;
+            const isSelected = k === selectedDay;
+            const acts       = byDate[k] || [];
+            return (
+              <div key={i} onClick={() => { if (inMonth) setSelectedDay(k); }}
+                style={{
+                  minHeight:82, background: isToday ? "#eff6ff" : isSelected ? "#f5f3ff" : inMonth ? "white" : "#f8fafc",
+                  border: isToday ? "2px solid #3b82f6" : isSelected ? "2px solid #7c3aed" : "1px solid #f1f5f9",
+                  borderRadius:8, padding:"5px 6px", overflow:"hidden",
+                  cursor: inMonth ? "pointer" : "default",
+                }}>
+                <div style={{ fontSize:11, fontWeight: isToday ? 800 : inMonth ? 600 : 400,
+                  color: isToday ? "#1d4ed8" : isSelected ? "#7c3aed" : inMonth ? "#0f172a" : "#cbd5e1",
+                  marginBottom:3, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+                  <span style={{ width:20, height:20, display:"flex", alignItems:"center", justifyContent:"center",
+                    background: isToday ? "#3b82f6" : "transparent", color: isToday ? "white" : "inherit",
+                    borderRadius:"50%", fontSize:11 }}>
+                    {date.getDate()}
+                  </span>
+                  {acts.length > 2 && <span style={{ fontSize:9, color:"#94a3b8", fontWeight:600 }}>+{acts.length-2}</span>}
+                </div>
+                {acts.slice(0, 2).map(a => {
+                  const b = BIDANG[a.bidang];
+                  return (
+                    <div key={a.id} onClick={e => { e.stopPropagation(); setSelectedActivity(a); }}
+                      style={{ fontSize:10, fontWeight:600, color:"white", background: b?.color || "#64748b",
+                        borderRadius:4, padding:"2px 5px", marginBottom:2, cursor:"pointer",
+                        overflow:"hidden", whiteSpace:"nowrap", textOverflow:"ellipsis", lineHeight:1.4 }}
+                      title={a.judul}>
+                      {a.waktu} {a.judul}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  /* ── WEEK VIEW ── */
+  const WeekView = () => {
+    const HOURS = Array.from({ length: 13 }, (_, i) => i + 7); // 07:00 – 19:00
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(weekStart);
+      d.setDate(d.getDate() + i);
+      return d;
+    });
+    const DAY_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+
+    return (
+      <div style={{ overflowX:"auto" }}>
+        <div style={{ minWidth:680 }}>
+          {/* Header row */}
+          <div style={{ display:"grid", gridTemplateColumns:"52px repeat(7,1fr)", gap:0, borderBottom:"2px solid #e5e7eb", marginBottom:0 }}>
+            <div style={{ padding:"8px 0", fontSize:10, color:"#94a3b8" }}></div>
+            {weekDays.map((d, i) => {
+              const k = ymd(d);
+              const isToday = k === td;
+              return (
+                <div key={i} style={{ textAlign:"center", padding:"8px 4px", borderLeft:"1px solid #f1f5f9" }}>
+                  <div style={{ fontSize:10, fontWeight:700, color: isToday ? "#1d4ed8" : "#94a3b8", letterSpacing:"0.04em" }}>{DAY_ID[i]}</div>
+                  <div style={{
+                    width:28, height:28, borderRadius:"50%", margin:"4px auto 0",
+                    background: isToday ? "#3b82f6" : "transparent",
+                    display:"flex", alignItems:"center", justifyContent:"center",
+                    fontSize:13, fontWeight: isToday ? 800 : 600,
+                    color: isToday ? "white" : "#0f172a",
+                  }}>{d.getDate()}</div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Hour rows */}
+          {HOURS.map(h => (
+            <div key={h} style={{ display:"grid", gridTemplateColumns:"52px repeat(7,1fr)", gap:0, borderBottom:"1px solid #f8fafc", minHeight:52 }}>
+              {/* Hour label */}
+              <div style={{ fontSize:10, color:"#94a3b8", padding:"4px 8px 0 0", textAlign:"right", fontWeight:600, paddingTop:3 }}>
+                {pad(h)}:00
+              </div>
+              {weekDays.map((d, di) => {
+                const k    = ymd(d);
+                const acts = (byDate[k] || []).filter(a => {
+                  const [ah] = (a.waktu || "00:00").split(":").map(Number);
+                  return ah === h;
+                });
+                return (
+                  <div key={di} style={{ borderLeft:"1px solid #f1f5f9", padding:"2px 3px", position:"relative" }}>
+                    {acts.map(a => {
+                      const b = BIDANG[a.bidang];
+                      const durationH = Math.max(1, Math.round((parseInt(a.durasi) || 60) / 60));
+                      return (
+                        <div key={a.id} onClick={() => setSelectedActivity(a)}
+                          style={{
+                            background: b?.color || "#64748b", color:"white",
+                            borderRadius:5, padding:"3px 6px", cursor:"pointer",
+                            fontSize:10, fontWeight:700, lineHeight:1.4,
+                            marginBottom:2,
+                            borderLeft:`3px solid ${b?.bg || "#e5e7eb"}`,
+                          }}
+                          title={`${a.waktu} – ${a.judul}`}>
+                          <div style={{ opacity:0.85, fontSize:9 }}>{a.waktu} · {a.durasi}m</div>
+                          <div style={{ overflow:"hidden", whiteSpace:"nowrap", textOverflow:"ellipsis", maxWidth:"100%" }}>{a.judul}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  /* ── Legend ── */
+  const Legend = () => (
+    <div style={{ display:"flex", gap:10, flexWrap:"wrap", padding:"10px 0 0" }}>
+      {Object.entries(BIDANG).map(([k, b]) => (
+        <div key={k} style={{ display:"flex", alignItems:"center", gap:5 }}>
+          <span style={{ width:10, height:10, borderRadius:3, background:b.color, flexShrink:0 }} />
+          <span style={{ fontSize:11, color:"#64748b", fontWeight:600 }}>{b.short}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <div>
+      {/* Toolbar row 1 — mode + jump + nav */}
+      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8, flexWrap:"wrap" }}>
+        {/* Mode toggle */}
+        <div style={{ display:"flex", background:"#f1f5f9", borderRadius:8, padding:3, gap:2 }}>
+          {["month","week"].map(m => (
+            <button key={m} onClick={() => setMode(m)}
+              style={{ padding:"6px 16px", borderRadius:6, border:"none", cursor:"pointer", fontFamily:"inherit",
+                fontSize:12, fontWeight:700,
+                background: mode===m ? "white" : "transparent",
+                color:      mode===m ? "#0f172a" : "#94a3b8",
+                boxShadow:  mode===m ? "0 1px 4px rgba(0,0,0,0.08)" : "none" }}>
+              {m === "month" ? "📅 Bulan" : "📆 Minggu"}
+            </button>
+          ))}
+        </div>
+
+        {/* Month + Year selectors */}
+        <select value={curMonth} onChange={e => setMonth(e.target.value)}
+          style={{ padding:"6px 10px", borderRadius:8, border:"1px solid #e5e7eb", background:"white", fontSize:12, fontWeight:700, color:"#0f172a", cursor:"pointer", fontFamily:"inherit", outline:"none" }}>
+          {MONTHS_ID.map((m, i) => <option key={i} value={i}>{m}</option>)}
+        </select>
+        <select value={curYear} onChange={e => setYear(e.target.value)}
+          style={{ padding:"6px 10px", borderRadius:8, border:"1px solid #e5e7eb", background:"white", fontSize:12, fontWeight:700, color:"#0f172a", cursor:"pointer", fontFamily:"inherit", outline:"none" }}>
+          {yearRange.map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
+
+        {/* Prev / Today / Next */}
+        <button onClick={prev}
+          style={{ width:32, height:32, borderRadius:8, border:"1px solid #e5e7eb", background:"white", cursor:"pointer", fontSize:14, display:"flex", alignItems:"center", justifyContent:"center" }}>‹</button>
+        <button onClick={goToday}
+          style={{ padding:"6px 14px", borderRadius:8, border:"1px solid #e5e7eb", background:"white", cursor:"pointer", fontSize:12, fontWeight:700, color:"#374151", fontFamily:"inherit" }}>
+          Hari Ini
+        </button>
+        <button onClick={next}
+          style={{ width:32, height:32, borderRadius:8, border:"1px solid #e5e7eb", background:"white", cursor:"pointer", fontSize:14, display:"flex", alignItems:"center", justifyContent:"center" }}>›</button>
+
+        {/* Period label */}
+        <div style={{ fontSize:14, fontWeight:800, color:"#0f172a", marginLeft:4 }}>
+          {mode === "month" ? `${MONTHS_ID[curMonth]} ${curYear}` : weekLabel}
+        </div>
+
+        {/* Export + count */}
+        <div style={{ marginLeft:"auto", display:"flex", alignItems:"center", gap:8 }}>
+          <div style={{ fontSize:12, color:"#64748b", background:"#f1f5f9", padding:"4px 10px", borderRadius:99, fontWeight:600 }}>
+            {activities.length} agenda
+          </div>
+          <button onClick={() => exportAllCalendar(activities)} title="Download semua sebagai .ics"
+            style={{ padding:"6px 12px", background:"white", border:"1px solid #e5e7eb", borderRadius:8, fontSize:12, fontWeight:700, color:"#374151", cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:5 }}>
+            📅 Export .ics
+          </button>
+          <a href={activities.length === 1 ? generateGCalLink(activities[0]) : `https://calendar.google.com/calendar/render?action=TEMPLATE`}
+            onClick={activities.length !== 1 ? (e) => { e.preventDefault(); alert("Klik tanggal → klik agenda → tombol Google Cal di detail."); } : undefined}
+            target="_blank" rel="noreferrer"
+            style={{ padding:"6px 12px", background:"#eff6ff", border:"1px solid #bfdbfe", borderRadius:8, fontSize:12, fontWeight:700, color:"#1d4ed8", cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:5, textDecoration:"none" }}>
+            🗓️ Google Cal
+          </a>
+        </div>
+      </div>
+
+      {/* Calendar body + day detail side by side */}
+      <div style={{ display:"flex", gap:12, alignItems:"flex-start" }}>
+        <div style={{ flex:1, background:"white", border:"1px solid #e5e7eb", borderRadius:12, padding:16, minWidth:0 }}>
+          {mode === "month" ? <MonthView /> : <WeekView />}
+          <Legend />
+        </div>
+        <div style={{ width:280, flexShrink:0 }}>
+          <DayDetail />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DoneView({ activities, setSelectedActivity, onToggleDone }) {
+  const done = activities.filter(a => a.status === "done").sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+  return (
+    <div>
+      <h2 style={{ fontSize:20, fontWeight:800, color:"#0f172a", marginBottom:20 }}>✅ Kegiatan Selesai</h2>
+      <div style={{ background:"white", border:"1px solid #e5e7eb", borderRadius:12 }}>
+        {done.map(a => <div key={a.id} style={{ borderBottom:"1px solid #f8fafc" }}><ActivityRow activity={a} onClick={() => setSelectedActivity(a)} onToggleDone={onToggleDone} /></div>)}
+        {done.length === 0 && <div style={{ padding:40, textAlign:"center", color:"#94a3b8" }}>Belum ada kegiatan yang selesai</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ── Root App ── */
+function App() {
+  const [loggedInBidang, setLoggedInBidang] = useState(() => {
+    try { return localStorage.getItem("sa_bidang") || null; } catch { return null; }
+  });
+
+  const [activities,    setActivities]    = useState(() => {
+    try {
+      const saved = localStorage.getItem("sa_activities");
+      return saved ? JSON.parse(saved) : SAMPLE;
+    } catch { return SAMPLE; }
+  });
+  const [currentBidang, setCurrentBidang] = useState(() => {
+    try { return localStorage.getItem("sa_bidang") || "all"; } catch { return "all"; }
+  });
+  const [view,          setView]          = useState("dashboard");
+  const [filterBidang,  setFilterBidang]  = useState("all");
+  const [selected,      setSelected]      = useState(null);
+  const [showAdd,       setShowAdd]       = useState(false);
+  const [editTarget,    setEditTarget]    = useState(null);
+  const [searchOpen,    setSearchOpen]    = useState(false);
+  const [showReminder,  setShowReminder]  = useState(false);
+  const [saveFlash,     setSaveFlash]     = useState(false);
+
+  /* Persist activities to localStorage on every change */
+  useEffect(() => {
+    try {
+      localStorage.setItem("sa_activities", JSON.stringify(activities));
+      setSaveFlash(true);
+      const t = setTimeout(() => setSaveFlash(false), 1200);
+      return () => clearTimeout(t);
+    } catch {}
+  }, [activities]);
+
+  /* Auto-selesai: mark past activities as done every 60s (WIB = UTC+7) */
+  useEffect(() => {
+    const check = () => {
+      const nowWIB = Date.now() + 7 * 3600000; // ms in WIB
+      setActivities(prev => prev.map(a => {
+        if (a.status === "done") return a;
+        const [y, m, d] = a.tanggal.split("-").map(Number);
+        const [h, mi]   = (a.waktu || "00:00").split(":").map(Number);
+        const startMs   = Date.UTC(y, m - 1, d, h, mi); // treated as WIB local
+        const endMs     = startMs + (parseInt(a.durasi) || 60) * 60000;
+        return nowWIB > endMs ? { ...a, status: "done" } : a;
+      }));
+    };
+    check();
+    const t = setInterval(check, 60000);
+    return () => clearInterval(t);
+  }, []);
+
+  const handleLogin = (bidang) => {
+    setLoggedInBidang(bidang);
+    setCurrentBidang(bidang === "admin" ? "all" : bidang);
+    try { localStorage.setItem("sa_bidang", bidang); } catch {}
+  };
+
+  const handleLogout = () => {
+    setLoggedInBidang(null);
+    setCurrentBidang("all");
+    setView("dashboard");
+    setSelected(null);
+    try { localStorage.removeItem("sa_bidang"); } catch {}
+  };
+
+  if (!loggedInBidang) return <><FontLink /><LoginScreen onLogin={handleLogin} /></>;
+
+  // Admin can see all / filter; non-admin locked to own bidang
+  const viewActivities = isAdmin(loggedInBidang)
+    ? (currentBidang === "all" ? activities : activities.filter(a => a.bidang === currentBidang))
+    : activities.filter(a => a.bidang === loggedInBidang);
+
+  const editActivity = (updated) => {
+    setActivities(prev => prev.map(a => a.id === updated.id ? updated : a));
+    if (selected?.id === updated.id) setSelected(updated);
+  };
+
+  const deleteActivity = (id) => {
+    setActivities(prev => prev.filter(a => a.id !== id));
+    if (selected?.id === id) setSelected(null);
+  };
+
+  const toggleDone = (activity) => {
+    const newStatus = activity.status === "done" ? "upcoming" : "done";
+    setActivities(prev => prev.map(a => a.id === activity.id ? { ...a, status: newStatus } : a));
+    if (selected?.id === activity.id) setSelected(prev => ({ ...prev, status: newStatus }));
+  };
+
+  const handleReset = () => {
+    if (!window.confirm("Reset semua data agenda ke data awal (sample)? Data yang ada akan hilang.")) return;
+    setActivities(SAMPLE);
+    try { localStorage.removeItem("sa_activities"); } catch {}
+  };
+
+  /* FEATURE 5 · Update dokumen from OneDrive */
+  const updateDokumen = (id, dokumen) => {
+    setActivities(prev => prev.map(a => a.id === id ? { ...a, dokumen } : a));
+    if (selected?.id === id) setSelected(prev => ({ ...prev, dokumen }));
+  };
+
+  const generateResume = async (judul, bidang, kategori, peserta) => {
+    const bidangLabel = BIDANG[bidang]?.label || bidang;
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model:      "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system:     "Kamu adalah asisten staf ahli BPK RI. Tulis resume kegiatan 2-3 kalimat dalam bahasa Indonesia profesional. Fokus pada tujuan, substansi, dan output. Tidak perlu preamble, langsung tuliskan resumenya.",
+          messages:   [{ role:"user", content:`Judul: ${judul}\nBidang: ${bidangLabel}\nKategori: ${kategori}\nPeserta: ${peserta}` }],
+        }),
+      });
+      const data = await res.json();
+      return data.content?.[0]?.text || "";
+    } catch { return ""; }
+  };
+
+  return (
+    <>
+      <FontLink />
+      <div style={{ display:"flex", height:"100vh", fontFamily:"'Plus Jakarta Sans', sans-serif", background:"#f8f9fc" }}>
+
+        {/* FEATURE 2 · Sidebar with bidang filter */}
+        <Sidebar
+          view={view}
+          setView={setView}
+          activities={viewActivities}
+          currentBidang={currentBidang}
+          setCurrentBidang={setCurrentBidang}
+          userRole={loggedInBidang}
+          onReset={isAdmin(loggedInBidang) ? handleReset : null}
+        />
+
+        <div style={{ flex:1, overflow:"auto", display:"flex", flexDirection:"column" }}>
+          {/* Topbar */}
+          <div style={{ background:"white", borderBottom:"1px solid #e5e7eb", padding:"10px 20px", display:"flex", alignItems:"center", gap:12, position:"sticky", top:0, zIndex:10 }}>
+            <div style={{ flexShrink:0 }}>
+              <div style={{ fontSize:15, fontWeight:800, color:"#0f172a" }}>
+                {{ dashboard:"Dashboard", agenda:"Semua Agenda", upcoming:"Mendatang", kalender:"Kalender", done:"Selesai" }[view]}
+              </div>
+              <div style={{ fontSize:10, color:"#94a3b8" }}>
+                {new Date().toLocaleDateString("id-ID", { weekday:"long", year:"numeric", month:"long", day:"numeric" })}
+              </div>
+            </div>
+
+            {/* Search Global */}
+            <SearchBar activities={viewActivities} onSelect={(a) => { setSelected(a); }} />
+
+            {/* Bidang indicator: admin sees filter chip w/ ✕; non-admin sees locked badge */}
+            {isAdmin(loggedInBidang) && currentBidang !== "all" && (
+              <div style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 12px", background:BIDANG[currentBidang]?.bg, color:BIDANG[currentBidang]?.color, borderRadius:8, fontSize:12, fontWeight:700, border:`1px solid ${BIDANG[currentBidang]?.bg}` }}>
+                <span>🏷️ {BIDANG[currentBidang]?.short} — {BIDANG[currentBidang]?.label}</span>
+                <button onClick={() => setCurrentBidang("all")} style={{ background:"none", border:"none", cursor:"pointer", color:"inherit", fontSize:13, padding:0, lineHeight:1 }}>✕</button>
+              </div>
+            )}
+            {!isAdmin(loggedInBidang) && (
+              <div style={{ display:"flex", alignItems:"center", gap:7, padding:"5px 12px", background:BIDANG[loggedInBidang]?.bg, color:BIDANG[loggedInBidang]?.color, borderRadius:8, fontSize:12, fontWeight:700, border:`1px solid ${BIDANG[loggedInBidang]?.bg}` }}>
+                <span>🔒</span>
+                <span>{BIDANG[loggedInBidang]?.short} · {BIDANG[loggedInBidang]?.label}</span>
+              </div>
+            )}
+
+            <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+              {/* Auto-save indicator */}
+              {saveFlash && (
+                <div style={{ fontSize:11, color:"#059669", fontWeight:600, display:"flex", alignItems:"center", gap:4, padding:"4px 10px", background:"#f0fdf4", borderRadius:8, border:"1px solid #bbf7d0", animation:"fadeUp 0.3s ease" }}>
+                  💾 Tersimpan
+                </div>
+              )}
+              {/* Reminder bell */}
+              {(() => {
+                const t2 = (() => { const d = new Date(); d.setDate(d.getDate()+1); return d.toISOString().split("T")[0]; })();
+                const cnt = viewActivities.filter(a => a.tanggal === t2 && a.status !== "done").length;
+                return (
+                  <button onClick={() => setShowReminder(true)} style={{ position:"relative", display:"flex", alignItems:"center", gap:6, padding:"8px 12px", background: cnt>0 ? "#fffbeb" : "white", color: cnt>0 ? "#92400e" : "#64748b", border:`1px solid ${cnt>0 ? "#fde68a" : "#e5e7eb"}`, borderRadius:8, cursor:"pointer", fontFamily:"inherit" }}>
+                    🔔
+                    {cnt > 0 && <span style={{ position:"absolute", top:-4, right:-4, background:"#ef4444", color:"white", borderRadius:99, fontSize:9, fontWeight:800, padding:"1px 5px", lineHeight:1.4 }}>{cnt}</span>}
+                  </button>
+                );
+              })()}
+              <button onClick={() => exportRekap(viewActivities, isAdmin(loggedInBidang) ? (currentBidang==="all"?"semua":currentBidang) : loggedInBidang)}
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"8px 14px", background:"#f0fdf4", color:"#059669", border:"1px solid #bbf7d0", borderRadius:8, cursor:"pointer", fontSize:13, fontWeight:700, fontFamily:"inherit" }}>
+                📊 Export XLSX
+              </button>
+              <button onClick={() => setShowAdd(true)}
+                style={{ display:"flex", alignItems:"center", gap:6, padding:"8px 16px", background:"#0f2044", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:13, fontWeight:700, fontFamily:"inherit" }}>
+                + Agenda Baru
+              </button>
+              <div style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 10px 6px 8px", background:"#f8fafc", border:"1px solid #e5e7eb", borderRadius:8 }}>
+                <div style={{ width:28, height:28, borderRadius:8, background: isAdmin(loggedInBidang) ? "#059669" : (BIDANG[loggedInBidang]?.color || "#0f2044"), display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, color:"white", fontWeight:800, flexShrink:0 }}>
+                  {isAdmin(loggedInBidang) ? "⚙" : (BIDANG[loggedInBidang]?.short?.[0] || "?")}
+                </div>
+                <div style={{ lineHeight:1.2 }}>
+                  <div style={{ fontSize:11, fontWeight:700, color:"#0f172a" }}>{isAdmin(loggedInBidang) ? "Kasubbag" : BIDANG[loggedInBidang]?.short}</div>
+                  <div style={{ fontSize:10, color:"#94a3b8" }}>{isAdmin(loggedInBidang) ? "Akses penuh" : "Login aktif"}</div>
+                </div>
+                <button onClick={handleLogout} title="Keluar"
+                  style={{ marginLeft:4, background:"none", border:"none", cursor:"pointer", color:"#94a3b8", fontSize:15, padding:"2px 4px", borderRadius:6, lineHeight:1 }}
+                  onMouseEnter={e => e.currentTarget.style.color="#ef4444"}
+                  onMouseLeave={e => e.currentTarget.style.color="#94a3b8"}>
+                  ⏏
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Views */}
+          <div style={{ flex:1, padding:24 }}>
+            {view === "dashboard" && <Dashboard activities={viewActivities} setSelectedActivity={setSelected} setView={setView} currentBidang={currentBidang} />}
+            {view === "agenda"    && <AgendaList activities={viewActivities} filterBidang={filterBidang} setFilterBidang={setFilterBidang} setSelectedActivity={setSelected} onToggleDone={toggleDone} />}
+            {view === "upcoming"  && <UpcomingView activities={viewActivities} setSelectedActivity={setSelected} onToggleDone={toggleDone} />}
+            {view === "kalender"  && <CalendarView activities={viewActivities} setSelectedActivity={setSelected} />}
+            {view === "done"      && <DoneView activities={viewActivities} setSelectedActivity={setSelected} onToggleDone={toggleDone} />}
+            {view === "__reminder__" && (() => { setTimeout(() => { setShowReminder(true); setView("dashboard"); }, 0); return null; })()}
+          </div>
+        </div>
+
+        {selected  && <ActivityModal activity={selected} onClose={() => setSelected(null)} onUpdateDokumen={updateDokumen} onEdit={(a) => setEditTarget(a)} onDelete={deleteActivity} />}
+        {showReminder && <ReminderPanel activities={viewActivities} onClose={() => setShowReminder(false)} onSelect={(a) => setSelected(a)} />}
+        {editTarget && <EditModal activity={editTarget} onClose={() => setEditTarget(null)} onSave={editActivity} />}
+        {showAdd   && <AddModal onClose={() => setShowAdd(false)} onAdd={(a) => { setActivities(prev => [...prev, a]); }} generateResume={generateResume} userBidang={loggedInBidang} />}
+      </div>
+    </>
+  );
+}
+
+
+    // Mount the app
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>
